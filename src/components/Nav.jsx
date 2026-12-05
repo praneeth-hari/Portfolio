@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
-import { getProjectSlug, goHome, onRouteChange } from '../route.js';
+import { getRoute, goHome, onRouteChange, openLab } from '../route.js';
 import { toggleTheme, useTheme } from '../theme.js';
 
 const EMAIL = 'kurapatiharipraneeth2004@gmail.com';
@@ -28,9 +28,11 @@ export default function Nav() {
   const [active, setActive] = useState('top');
   const [hovered, setHovered] = useState(null);
   const [scrolled, setScrolled] = useState(false);
-  const [inProject, setInProject] = useState(() => !!getProjectSlug());
+  const [routeView, setRouteView] = useState(() => getRoute().view);
 
-  useEffect(() => onRouteChange(() => setInProject(!!getProjectSlug())), []);
+  useEffect(() => onRouteChange(() => setRouteView(getRoute().view)), []);
+
+  const inSubpage = routeView !== 'home';
 
   /* scroll-spy */
   useEffect(() => {
@@ -48,7 +50,7 @@ export default function Nav() {
     window.addEventListener('scroll', onScroll, { passive: true });
 
     let io = null;
-    if (!inProject && 'IntersectionObserver' in window) {
+    if (!inSubpage && 'IntersectionObserver' in window) {
       const vis = new Array(SECTIONS.length).fill(false);
       const indexById = new Map(SECTIONS.map((s, k) => [s.id, k]));
       io = new IntersectionObserver(
@@ -78,7 +80,7 @@ export default function Nav() {
       window.removeEventListener('scroll', onScroll);
       if (io) io.disconnect();
     };
-  }, [inProject]);
+  }, [inSubpage]);
 
   /* Esc closes; page scroll is paused while the menu is open */
   useEffect(() => {
@@ -100,7 +102,7 @@ export default function Nav() {
     return () => {
       main.inert = false;
     };
-  }, [open, inProject]);
+  }, [open, inSubpage]);
 
   useEffect(() => {
     const l = window.__lenis;
@@ -124,17 +126,28 @@ export default function Nav() {
   const goTo = (e, id) => {
     e.preventDefault();
     setOpen(false);
-    if (getProjectSlug()) {
+    if (getRoute().view !== 'home') {
       goHome(id);
       return;
-    } // leave the case-study page first
+    } // leave the subpage first
     setActive(id);
     // wait a moment so the menu has started to close, then scroll
     setTimeout(() => scrollTo(id), reduce ? 0 : 350);
   };
 
+  const goToLab = (e) => {
+    e.preventDefault();
+    setOpen(false);
+    openLab();
+  };
+
   const theme = useTheme();
-  const label = inProject ? 'Case study' : (SECTIONS.find((s) => s.id === active)?.label ?? 'Home');
+  const label =
+    routeView === 'project'
+      ? 'Case study'
+      : routeView === 'lab'
+        ? 'Systems Lab'
+        : (SECTIONS.find((s) => s.id === active)?.label ?? 'Home');
   const dim = hovered ?? null;
 
   return (
@@ -261,6 +274,42 @@ export default function Nav() {
                   </a>
                 </li>
               ))}
+              <li
+                key="lab"
+                className={
+                  'mn-item' +
+                  (routeView === 'lab' ? ' is-active' : '') +
+                  (dim && dim !== 'lab' ? ' is-dim' : '')
+                }
+                onMouseEnter={() => setHovered('lab')}
+              >
+                <a
+                  href="#/lab"
+                  onClick={goToLab}
+                  onFocus={() => setHovered('lab')}
+                  onBlur={() => setHovered(null)}
+                >
+                  <span className="mn-num">{String(SECTIONS.length + 1).padStart(2, '0')}</span>
+                  <span className="mn-clip">
+                    <m.span
+                      className="mn-word"
+                      initial={reduce ? false : { y: '110%' }}
+                      animate={{ y: 0 }}
+                      exit={{ y: 0 }}
+                      transition={{
+                        delay: reduce ? 0 : 0.28 + SECTIONS.length * 0.05,
+                        duration: 0.7,
+                        ease: [0.2, 0.8, 0.2, 1]
+                      }}
+                    >
+                      Systems Lab
+                    </m.span>
+                  </span>
+                  <span className="mn-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
             </ul>
 
             <div className="mn-foot">
