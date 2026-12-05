@@ -47,7 +47,12 @@ const KNOWLEDGE = [
   {
     id: 'proj-overview',
     title: 'Projects overview',
-    text: 'Hari has four main projects. 1) MediPlant AI: identifies 78 medicinal plant species from a photo, with a local RAG assistant that cites sources (PyTorch, FastAPI, FAISS, Ollama, React). 2) Secure Cloud ML: a Flask network intrusion detection system on the NSL-KDD dataset where XGBoost reached 99.99% accuracy, with AES-256 encryption, JWT APIs and Docker. 3) AI Stock Trader: a paper-trading system for 25 US stocks with ML signals, a risk engine and a live dashboard (paper trading only, not real money). 4) BOB Personal AI Assistant: a 100% offline Windows assistant with a local LLM, 11 PC-control tools and voice input and output. Code for the projects is on github.com/praneeth-hari.'
+    text: 'Hari has five main projects. 1) ServiceDesk-AI: an IT helpdesk with business-hours SLA tracking and AI ticket triage and duplicate detection (FastAPI, React, MySQL, Ollama). 2) MediPlant AI: identifies 78 medicinal plant species from a photo, with a local RAG assistant that cites sources (PyTorch, FastAPI, FAISS, Ollama, React). 3) Secure Cloud ML: a Flask network intrusion detection system on the NSL-KDD dataset where XGBoost reached 99.99% accuracy, with AES-256 encryption, JWT APIs and Docker. 4) AI Stock Trader: a paper-trading system for 25 US stocks with ML signals, a risk engine and a live dashboard (paper trading only, not real money). 5) BOB Personal AI Assistant: a 100% offline Windows assistant with a local LLM, 11 PC-control tools and voice input and output. Code for the projects is on github.com/praneeth-hari.'
+  },
+  {
+    id: 'proj-servicedesk',
+    title: 'Project: ServiceDesk-AI',
+    text: 'ServiceDesk-AI (2026) is an IT helpdesk where requesters raise tickets, agents work them against business-hours SLAs (09:00 to 18:00 IST, Monday to Friday, holiday-aware, with a clock that pauses while waiting on the requester), and an AI assistant suggests category and priority and flags likely duplicates. Stack: FastAPI, React 19, TypeScript, MySQL 8, Redis and Ollama, with 42 REST endpoints, 9 raw-SQL reports and 645 automated tests at 89% coverage. Hari built a 600-ticket labelled dataset (ServiceDesk-600) to measure the triage: on 120 held-out tickets Llama 3.1 8B with 5 retrieved examples reached 87.5% category accuracy, against 62.5% for the lightweight hashing kNN the app ships by default. A prompt-injection guard screens ticket text; on its own it caught 36.7% of 30 novel attacks. The data is synthetic and the test set is small. Code: github.com/praneeth-hari/ServiceDesk-AI.'
   },
   {
     id: 'proj-mediplant',

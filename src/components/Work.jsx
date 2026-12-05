@@ -10,6 +10,16 @@ import { BP, maxTablet } from '../breakpoints.js';
 
 const PROJECTS = [
   {
+    cls: 'work-5',
+    image: 'projects/servicedesk-ai.webp',
+    category: 'Full-stack · AI Triage',
+    name: 'ServiceDesk-AI',
+    desc: 'IT helpdesk with business-hours SLAs and AI ticket triage that shows its evidence. Llama 3.1 8B with retrieval reaches 87.5% category accuracy on 120 held-out tickets, and a prompt-injection guard screens ticket text.',
+    meta: 'FastAPI · React · MySQL · Ollama · 2026',
+    href: 'https://github.com/praneeth-hari/ServiceDesk-AI',
+    study: 'servicedesk' // opens the case-study page inside this site
+  },
+  {
     cls: 'work-1',
     image: 'projects/ai-stock-trader.webp',
     category: 'Machine Learning · FinTech',

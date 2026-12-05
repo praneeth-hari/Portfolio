@@ -39,7 +39,12 @@
   color: #fff;
 }
 
-.work-card:has(.work-img) .card-badge {
+.work-card:has(.work-img) /* ServiceDesk-AI: deep teal, matching the app's own accent */
+.work-5 {
+  background: linear-gradient(150deg, #06201e, #0f766e 75%);
+}
+
+.card-badge {
   position: absolute;
   background: rgba(var(--ink-rgb), 0.68);
 }

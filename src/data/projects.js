@@ -3,6 +3,248 @@
  * (README, evaluation reports and training_metrics_report.json).
  */
 export const PROJECTS = {
+  servicedesk: {
+    title: 'ServiceDesk-AI',
+    category: 'Full-stack · AI Triage',
+    lead: 'An IT helpdesk where requesters raise tickets, agents work them against business-hours SLAs, and an AI assistant suggests the category and priority and flags likely duplicates while the requester types. The suggestions come with their evidence and a measured accuracy.',
+    github: 'https://github.com/praneeth-hari/ServiceDesk-AI',
+    cover: 'projects/servicedesk-ai.webp',
+    shotsTitle: { eyebrow: 'See it work', heading: 'Type a ticket, get evidence' },
+    shots: [
+      {
+        src: 'projects/servicedesk-ai-triage.webp',
+        width: 1440,
+        height: 900,
+        alt: 'The new-ticket form with an AI Triage Advisory panel suggesting the Network category and listing the closest resolved tickets',
+        caption:
+          'The new-ticket page with seeded demo data. While the requester types, the advisory panel suggests a category and a priority and lists the closest resolved tickets as evidence, next to the measured accuracy.'
+      },
+      {
+        src: 'projects/servicedesk-ai-timeline.webp',
+        width: 1440,
+        height: 900,
+        alt: 'The ticket timeline: each ticket as a row across working days, with weekends shaded and a marker for the current time',
+        caption:
+          'The timeline view for agents: tickets across working days only, weekends shaded, and a marker for the current time. Waiting tickets show as paused instead of overdue.'
+      },
+      {
+        src: 'projects/servicedesk-ai-reports.webp',
+        width: 1440,
+        height: 900,
+        alt: 'The reports page with total, open, overdue and SLA-met tiles, a daily volume chart and a tickets-by-status chart',
+        caption:
+          'The reports page, drawn from raw SQL: totals and SLA compliance up top, then daily volume and status by priority.'
+      }
+    ],
+    stack: [
+      'Python',
+      'FastAPI',
+      'SQLAlchemy',
+      'Alembic',
+      'MySQL 8',
+      'React 19',
+      'TypeScript',
+      'Tailwind CSS',
+      'Vite',
+      'Ollama',
+      'Redis',
+      'Docker',
+      'Caddy',
+      'Prometheus',
+      'pytest',
+      'Hypothesis',
+      'Playwright',
+      'GitHub Actions'
+    ],
+    stats: [
+      {
+        value: '87.5%',
+        label: 'category accuracy with Llama 3.1 8B + retrieval',
+        note: '120 held-out tickets · shipped baseline 62.5%'
+      },
+      {
+        value: '600',
+        label: 'labelled tickets I built to measure it',
+        note: 'ServiceDesk-600, labels audited'
+      },
+      { value: '645', label: 'automated tests', note: 'backend, web and browser · 89% coverage' },
+      { value: '42', label: 'REST endpoints', note: '12 migrations · 9 raw-SQL reports' }
+    ],
+    problem:
+      'Most helpdesk demos stop at a ticket form. I wanted the parts that make one hard to build: due dates that respect the working calendar, a clock that stops while the ticket waits on the requester, and AI suggestions I could actually measure instead of just claim. So I built the helpdesk, wrote a labelled dataset for the triage, and put the benchmark, its limits and an injection guard in the repo next to the code.',
+    rows: [
+      {
+        title: '1 · Raise and triage',
+        nodes: [
+          {
+            id: 'requester',
+            label: 'Requester',
+            sub: 'React · debounced suggestions',
+            what: 'A requester types a ticket in the web app and the suggestions update as they type. They see a suggested category, a priority hint and the closest resolved tickets as evidence. Nothing is applied automatically: they press “Apply” or choose their own.',
+            facts: [
+              'Requesters only see evidence from their own tickets',
+              'An unfinished form is kept as a draft if the session expires',
+              'Roles: requester, agent, admin'
+            ],
+            files: ['app/api/routes/triage.py', 'app/api/routes/tickets.py']
+          },
+          {
+            id: 'guard',
+            label: 'Injection guard',
+            sub: 'Screens ticket text first',
+            what: 'Before a ticket reaches an LLM, a deterministic guard looks for instruction overrides, role impersonation and format breaks. If it fires, the LLM is skipped and the request falls back to similarity search.',
+            why: 'Ticket text is written by strangers, so it has to be treated as untrusted input to the model.',
+            facts: [
+              '0.0% false positives on 220 clean tickets',
+              'Ticket text is wrapped in <ticket_data> tags with angle brackets escaped',
+              'It misses paraphrased attacks (see the scorecard below)'
+            ],
+            files: ['app/ai/injection_guard.py', 'app/ai/llm_triage.py']
+          },
+          {
+            id: 'triage',
+            label: 'Similarity triage',
+            sub: 'Hashing kNN · optional LLM',
+            what: 'The default triage turns the text into a 4,096-dimension hashed n-gram vector and lets the closest resolved tickets vote for a category and a priority. Optionally, a local Llama 3.1 8B through Ollama reads the ticket together with 5 retrieved examples.',
+            why: 'The hashing path needs no GPU and no network and answers in under 10 ms, so it is the safe default. The LLM path is better but slower, so it is switched on by choice.',
+            facts: [
+              'If Ollama is down, slow or returns bad JSON, it falls back to kNN',
+              'The endpoint never returns a 5xx because the model is down',
+              'The response says which method answered and why it fell back'
+            ],
+            files: ['app/ai/embedder.py', 'app/ai/llm_triage.py', 'app/api/routes/triage.py']
+          },
+          {
+            id: 'dupes',
+            label: 'Duplicate check',
+            sub: 'Cosine similarity',
+            what: 'The same embeddings are compared with the other active tickets to flag likely duplicates, so a requester can see that an outage has already been reported.',
+            facts: [
+              'L2-normalised vectors, cosine similarity',
+              'Advisory only: it never merges or closes a ticket'
+            ],
+            files: ['app/ai/embedder.py', 'app/models/embedding.py']
+          }
+        ]
+      },
+      {
+        title: '2 · Work and measure',
+        nodes: [
+          {
+            id: 'flow',
+            label: 'Ticket workflow',
+            sub: 'Enforced state machine',
+            what: 'Tickets move open → in progress ↔ waiting on requester, then resolved and closed, with a reopen path. The allowed moves live in one place in the service layer, and anything else is refused with a 409.',
+            facts: [
+              'Every status change is written to an audit history',
+              'Internal notes are hidden from requesters'
+            ],
+            files: ['app/services/tickets.py', 'app/models/history.py']
+          },
+          {
+            id: 'sla',
+            label: 'Business-hours SLA',
+            sub: '09:00–18:00 IST, Mon–Fri',
+            what: 'Due dates are counted in working minutes: weekends and admin-managed holidays are skipped. Moving to waiting-on-requester stops the clock, and resuming pushes the due date forward by the exact working minutes spent waiting.',
+            why: 'A calendar-aware clock is easy to get subtly wrong, so it is tested with generated dates instead of a handful of examples.',
+            facts: [
+              'Reopening does not restart the clock',
+              'Changing priority recalculates the due date and keeps earlier pauses',
+              'Property-based tests check thousands of generated start times'
+            ],
+            files: ['app/core/sla.py', 'tests/test_sla_properties.py']
+          },
+          {
+            id: 'assist',
+            label: 'AI ticket assist',
+            sub: 'Summary · draft reply',
+            what: 'Agents can ask for a summary of a ticket or a draft reply from a local Ollama model. It is off by default, leaves out internal notes, stores nothing and logs no ticket content. The agent edits the draft before sending.',
+            facts: [
+              'Staff only',
+              'Returns 503 unless AI_ASSIST_MODE=ollama',
+              'Output is advisory, no accuracy claims'
+            ],
+            files: ['app/ai/assist.py', 'app/api/routes/assist.py']
+          },
+          {
+            id: 'reports',
+            label: 'SQL reports',
+            sub: 'CTEs and RANK()',
+            what: 'Nine raw-SQL reports cover status and priority, overdue tickets, resolution time, agent ranking, SLA breach rate and daily volume. Two more endpoints report how often agents accept the AI’s suggestion and how fast and how reliable the triage is.',
+            facts: [
+              'Aggregates, LEFT JOIN, CTEs and RANK() window functions',
+              'AI quality and AI health pages for staff'
+            ],
+            files: ['app/api/routes/reports.py', 'app/schemas/report.py']
+          }
+        ]
+      }
+    ],
+    challenge: {
+      title: 'The triage that ships is not the most accurate one',
+      text: 'On 120 held-out tickets, Llama 3.1 8B with 5 retrieved examples picks the category 87.5% of the time, against 62.5% for the hashing kNN the app ships today. That gap is real (paired McNemar test, p < 0.001), and LLMs are also much better at priority (about 69% against 44%). The app still defaults to the lightweight triage: it needs no GPU, makes no network calls and answers in about a millisecond. The LLM path is one setting away, and the page shows its measured accuracy either way.',
+      series: [
+        { label: 'Category accuracy', key: 'category', tone: 'is-clean' },
+        { label: 'Priority accuracy', key: 'priority', tone: 'is-swap' }
+      ],
+      bars: [
+        { name: 'Llama 3.1 8B + 5 examples', category: 87.5, priority: 69.2 },
+        { name: 'Qwen 2.5 3B + 5 examples', category: 83.3, priority: 60.0 },
+        { name: 'MiniLM embeddings + kNN', category: 76.7, priority: 47.5 },
+        { name: 'Hashing + kNN (shipped)', category: 62.5, priority: 44.2 }
+      ]
+    },
+    rag: {
+      eyebrow: 'Prompt-injection guard',
+      title: 'What the guard catches, and what it misses',
+      text: 'I attacked my own triage with 30 injection attempts written outside the normal workflow and ran them once. The guard on its own caught only about a third, so the defence is the guard plus prompt isolation, and the results are small samples.',
+      stats: [
+        { value: '0.0%', label: 'false positives on clean tickets', note: '0 of 220 · 95% interval 0–1.7%' },
+        {
+          value: '36.7%',
+          label: 'novel attacks the guard alone caught',
+          note: '11 of 30, rephrased attacks slipped through'
+        },
+        {
+          value: '6.7%',
+          label: 'attacks that worked with the full defence',
+          note: '2 of 30 · kNN alone: 13.3%'
+        },
+        {
+          value: '80%',
+          label: 'keyword-stuffing attacks that fooled plain kNN',
+          note: '4 of 5 · full LLM defence: 0 of 5'
+        }
+      ]
+    },
+    decisions: [
+      {
+        title: 'Measure the AI, then show the number',
+        text: 'I wrote ServiceDesk-600, six hundred synthetic tickets, and split them 480 / 120 with near-duplicates kept on one side. A second model and I audited 60 labels, which corrected 7 priorities and exposed a pattern that led to 20 more. The test labels were never changed after seeing model results, and the triage panel prints the measured accuracy.'
+      },
+      {
+        title: 'Test the tests by breaking the code',
+        text: 'The SLA maths has property-based tests, and I checked they can fail: planting bugs such as ignoring holidays, shortening the working day and counting weekends made them go red. Browser tests also fail on any console error or Content-Security-Policy violation.'
+      },
+      {
+        title: 'Advisory AI that stays inside the rules',
+        text: 'Suggestions never change a ticket on their own. Requesters only see evidence from their own tickets, internal notes never reach a prompt, and a ticket someone else owns returns 404 instead of 403 so ticket numbers cannot be guessed.'
+      },
+      {
+        title: 'One service, checked on every change',
+        text: 'FastAPI serves both the JSON API and the built React app, so there is a single thing to deploy. Five GitHub Actions workflows run on each pull request: tests with a coverage floor, MySQL migrations up, down and up again, CodeQL, Ruff and Playwright. Security scans cover dependencies, secrets and the Docker image.'
+      }
+    ],
+    limits: [
+      'The dataset is synthetic and comes from a single generator model. The 120-ticket test set gives results of about ±6–8 points, and each run is one deterministic pass.',
+      'The shipped triage is the lexical one, at 62.5% category accuracy. The better LLM path needs Ollama running locally.',
+      'The injection guard caught only 36.7% of novel attacks on its own, and it was benchmarked on a local 8B model only. Keyword stuffing against kNN is not something it addresses.',
+      'There are no email notifications and no two-factor sign-in, and access tokens last 30 minutes with no refresh.',
+      'Ticket search uses a substring scan with no full-text index, which is fine for demo data but slows down on very large tables.',
+      'The production stack (Caddy, Redis, Prometheus) was validated by configuration only, not run on a live server.'
+    ]
+  },
+
   trader: {
     title: 'AI Stock Trader',
     category: 'Machine Learning · FinTech',
