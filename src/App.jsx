@@ -21,9 +21,10 @@ import ChatBot from './components/ChatBot.jsx';
 import CursorLabel from './components/CursorLabel.jsx';
 import SectionRail from './components/SectionRail.jsx';
 import SkillModal from './components/SkillModal.jsx';
-// case-study pages (and their data) only load when someone opens one
+// case-study and Systems Lab pages only load when someone opens one
 import ProjectRoute, { loadProjectPage } from './components/ProjectRoute.jsx';
-import { consumeSharedElement, getProjectSlug, onRouteChange } from './route.js';
+import LabRoute, { loadLabPage } from './components/LabRoute.jsx';
+import { consumeSharedElement, getRoute, onRouteChange } from './route.js';
 import { SHARED_NAME, canViewTransition, visibleCardImage } from './viewTransition.js';
 import { SETTLE_EVENT } from './components/useScrollSpring.js';
 
@@ -53,9 +54,9 @@ const markPreloaderSeen = () => {
 // `html { scroll-behavior: smooth }` would turn window.scrollTo into a visible glide, so jump explicitly.
 const jumpTo = (top) => window.scrollTo({ top, left: 0, behavior: 'instant' });
 
-function scrollForRoute(slug) {
+function scrollForRoute(isSubpage) {
   const lenis = window.__lenis;
-  if (slug) {
+  if (isSubpage) {
     jumpTo(0);
     lenis?.scrollTo(0, { immediate: true, force: true });
     return;
@@ -91,7 +92,7 @@ const nextFrames = (n) =>
 export default function App() {
   const [loading, setLoading] = useState(() => !prefersReducedMotion() && !preloaderSeen());
   const [skillOpen, setSkillOpen] = useState(false);
-  const [slug, setSlug] = useState(getProjectSlug);
+  const [route, setRoute] = useState(getRoute);
   const toTop = () => {
     window.scrollTo(0, 0);
     window.__lenis?.scrollTo(0, { immediate: true, force: true });
@@ -120,32 +121,34 @@ export default function App() {
   const openSkill = useCallback(() => setSkillOpen(true), []);
   const closeSkill = useCallback(() => setSkillOpen(false), []);
 
-  // case-study pages live at #/project/<name>. Moving between them and the home page runs inside a
-  // view transition: the clicked card's image morphs into the case-study cover and back.
-  const slugRef = useRef(slug);
+  // case-study pages live at #/project/<name>; Systems Lab lives at #/lab[/<experiment>].
+  // Moving between them and the home page runs inside a view transition.
+  const routeKey = (r) => `${r.view}:${r.slug || r.experiment || ''}`;
+  const routeRef = useRef(route);
   const positionedByTransition = useRef(false); // the transition already scrolled the page
   useEffect(() => {
     const navigate = async () => {
-      const next = getProjectSlug();
-      const prev = slugRef.current;
+      const next = getRoute();
+      const prev = routeRef.current;
       // popstate and hashchange both fire for one navigation; the second one has nothing left to do (and
       // must not touch the DOM, or the transition would capture the wrong "old" page)
-      if (next === prev) return;
-      if (next) await loadProjectPage(); // so the transition lands on the real page, not a placeholder
-      slugRef.current = next;
+      if (routeKey(next) === routeKey(prev)) return;
+      if (next.view === 'project') await loadProjectPage(); // so the transition lands on the real page, not a placeholder
+      if (next.view === 'lab') await loadLabPage();
+      routeRef.current = next;
       const fromCard = consumeSharedElement();
       if (!canViewTransition()) {
-        setSlug(next);
+        setRoute(next);
         return;
       }
       if (fromCard) fromCard.style.viewTransitionName = SHARED_NAME;
       let toCard = null;
       const transition = document.startViewTransition(() => {
         positionedByTransition.current = true;
-        flushSync(() => setSlug(next));
-        scrollForRoute(next);
-        if (!next) {
-          toCard = visibleCardImage(prev);
+        flushSync(() => setRoute(next));
+        scrollForRoute(next.view !== 'home');
+        if (next.view === 'home' && prev.view === 'project' && prev.slug) {
+          toCard = visibleCardImage(prev.slug);
           if (toCard) toCard.style.viewTransitionName = SHARED_NAME;
         }
       });
@@ -167,6 +170,8 @@ export default function App() {
     return onRouteChange(navigate);
   }, []);
   const firstRoute = useRef(true);
+  const currentKey = routeKey(route);
+  const isSubpage = route.view !== 'home';
   useEffect(() => {
     if (firstRoute.current) {
       firstRoute.current = false;
@@ -176,14 +181,14 @@ export default function App() {
       positionedByTransition.current = false;
       return undefined;
     }
-    if (slug) {
-      scrollForRoute(slug);
+    if (isSubpage) {
+      scrollForRoute(true);
       return undefined;
     }
     // back on the home page without a transition: wait a moment for the layout, then scroll
-    const t = setTimeout(() => scrollForRoute(null), 60);
+    const t = setTimeout(() => scrollForRoute(false), 60);
     return () => clearTimeout(t);
-  }, [slug]);
+  }, [currentKey, isSubpage]);
 
   // lock page scroll while the preloader covers the screen
   useEffect(() => {
@@ -200,10 +205,12 @@ export default function App() {
       <GradientBackground palette="aurora" />
       <ScrollProgress />
       <Nav />
-      {!slug && !loading && <SectionRail />}
+      {route.view === 'home' && !loading && <SectionRail />}
       <CursorLabel />
-      {slug ? (
-        <ProjectRoute slug={slug} />
+      {route.view === 'project' ? (
+        <ProjectRoute slug={route.slug} />
+      ) : route.view === 'lab' ? (
+        <LabRoute experiment={route.experiment} />
       ) : (
         <main id="main-content" tabIndex={-1}>
           <Hero />

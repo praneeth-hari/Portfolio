@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Lets `npm run dev` answer /api/chat locally (on Vercel the api/ folder runs by itself).
+// Lets `npm run dev` answer /api/chat locally (dev-api/ is not deployed to Vercel).
 // Put your key in a file called .env.local:  ANTHROPIC_API_KEY=sk-ant-your-key
 function localApi(env) {
   return {
@@ -10,7 +10,7 @@ function localApi(env) {
       for (const [k, v] of Object.entries(env)) if (k.startsWith('ANTHROPIC_')) process.env[k] = v;
       server.middlewares.use('/api/chat', async (req, res) => {
         try {
-          const mod = await server.ssrLoadModule('/api/chat.js');
+          const mod = await server.ssrLoadModule('/dev-api/chat.js');
           return await mod.default(req, res);
         } catch (e) {
           console.error('[api/chat]', e);
