@@ -5,3 +5,8 @@ assets-raw/
 .env.local
 .env*.local
 *.bak
+.serena/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

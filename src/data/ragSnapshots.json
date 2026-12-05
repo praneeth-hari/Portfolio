@@ -1,0 +1,880 @@
+{
+  "health": {
+    "status": "ok",
+    "database": true,
+    "embedder_loaded": true,
+    "bm25_loaded": true,
+    "reranker_loaded": true,
+    "total_documents": 124,
+    "total_chunks": 1117,
+    "min_score": 0.6,
+    "rerank_min_score": null
+  },
+  "snapshots": {
+    "How does FastAPI validate request bodies with Pydantic?": {
+      "query": "How does FastAPI validate request bodies with Pydantic?",
+      "k": 5,
+      "vector": {
+        "query": "How does FastAPI validate request bodies with Pydantic?",
+        "strategy": "vector",
+        "would_refuse": false,
+        "top_vector_score": 0.8582,
+        "top_rerank_score": null,
+        "latency_ms": {
+          "candidate_retrieval": 77.98,
+          "rerank": null,
+          "total": 77.98
+        },
+        "results": [
+          {
+            "index": 1,
+            "chunk_id": "bd98e193-9f18-4613-8df4-fc59a49eae1f",
+            "source_path": "docs/fastapi/features.md",
+            "title": "Features",
+            "heading_path": "Features > Pydantic features",
+            "content": "**FastAPI** is fully compatible with (and based on) [**Pydantic**](https://pydantic.dev/docs/). So, any additional Pydantic code you have, will also work.\n\nIncluding external libraries also based on Pydantic, such as ORMs and ODMs for databases.\n\nThis also means that in many cases you can pass the same object you get from a request **directly to the database**, as everything is validated automatically.\n\nThe same applies the other way around, in many cases you can just pass the object you get from the database **directly to the client**.\n\nWith **FastAPI** you get all of **Pydantic**'s features (as FastAPI is based on Pydantic for all the data handling):",
+            "vector_score": 0.8582,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 1,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 2,
+            "chunk_id": "6a1c689d-86b7-4121-8100-a124336436ce",
+            "source_path": "docs/fastapi/alternatives.md",
+            "title": "Alternatives, Inspiration and Comparisons",
+            "heading_path": "Alternatives, Inspiration and Comparisons > Used by **FastAPI** > [Pydantic](https://pydantic.dev/docs/)",
+            "content": "Pydantic is a library to define data validation, serialization and documentation (using JSON Schema) based on Python type hints.\n\nThat makes it extremely intuitive.\n\nIt is comparable to Marshmallow. Although it's faster than Marshmallow in benchmarks. And as it is based on the same Python type hints, the editor support is great.\n\n/// tip | **FastAPI** uses it to\n\nHandle all the data validation, data serialization and automatic model documentation (based on JSON Schema).\n\n**FastAPI** then takes that JSON Schema data and puts it in OpenAPI, apart from all the other things it does.\n\n///",
+            "vector_score": 0.8468,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 2,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 3,
+            "chunk_id": "02cff7ff-3ef0-4d98-b0a6-a31de3a266c0",
+            "source_path": "docs/fastapi/tutorial/body.md",
+            "title": "Request Body",
+            "heading_path": "Request Body > Request body + path parameters",
+            "content": "You can declare path parameters and request body at the same time.\n\n**FastAPI** will recognize that the function parameters that match path parameters should be **taken from the path**, and that function parameters that are declared to be Pydantic models should be **taken from the request body**.\n\n\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\n\napp = FastAPI()\n\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item):\n    return {\"item_id\": item_id, **item.model_dump()}\n```",
+            "vector_score": 0.8464,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 3,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 4,
+            "chunk_id": "b45a38c1-2283-4794-8841-ad040eff18c2",
+            "source_path": "docs/fastapi/advanced/path-operation-advanced-configuration.md",
+            "title": "Path Operation Advanced Configuration",
+            "heading_path": "Path Operation Advanced Configuration > OpenAPI Extra > Custom OpenAPI content type",
+            "content": "Nevertheless, although we are not using the default integrated functionality, we are still using a Pydantic model to manually generate the JSON Schema for the data that we want to receive in YAML.\n\nThen we use the request directly, and extract the body as `bytes`. This means that FastAPI won't even try to parse the request payload as JSON.\n\nAnd then in our code, we parse that YAML content directly, and then we are again using the same Pydantic model to validate the YAML content:\n\n```python\nimport yaml\nfrom fastapi import FastAPI, HTTPException, Request\nfrom pydantic import BaseModel, ValidationError\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    tags: list[str]\n\n@app.post(\n    \"/items/\",\n    openapi_extra={\n        \"requestBody\": {\n            \"content\": {\"application/x-yaml\": {\"schema\": Item.model_json_schema()}},\n            \"required\": True,\n        },\n    },\n)\nasync def create_item(request: Request):\n    raw_body = await request.body()\n    try:\n        data = yaml.safe_load(raw_body)\n    except yaml.YAMLError:\n        raise HTTPException(status_code=422, detail=\"Invalid YAML\")\n    try:\n        item = Item.model_validate(data)\n    except ValidationError as e:\n        raise HTTPException(status_code=422, detail=e.errors(include_url=False))\n    return item\n```\n\n/// tip\n\nHere we reuse the same Pydantic model.\n\nBut the same way, we could have validated it in some other way.\n\n///",
+            "vector_score": 0.8374,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 4,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 5,
+            "chunk_id": "89e602bc-0ff3-41eb-bba1-f3f129bd5bbc",
+            "source_path": "docs/fastapi/tutorial/body.md",
+            "title": "Request Body",
+            "heading_path": "Request Body > Without Pydantic",
+            "content": "The `str | None` is not used by FastAPI to determine that the value is not required, it will know it's not required because it has a default value of `= None`.\n\nBut adding the type annotations will allow your editor to give you better support and detect errors.\n\n///\n\nIf you don't want to use Pydantic models, you can also use **Body** parameters. See the docs for [Body - Multiple Parameters: Singular values in body](body-multiple-params.md#singular-values-in-body).",
+            "vector_score": 0.8368,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 5,
+            "bm25_rank": null,
+            "rerank_rank": null
+          }
+        ]
+      },
+      "hybrid_rerank": {
+        "query": "How does FastAPI validate request bodies with Pydantic?",
+        "strategy": "hybrid-bm25-rerank",
+        "would_refuse": false,
+        "top_vector_score": 0.8582,
+        "top_rerank_score": 0.730379,
+        "latency_ms": {
+          "candidate_retrieval": 79.25,
+          "rerank": 6911.74,
+          "total": 6990.99
+        },
+        "results": [
+          {
+            "index": 1,
+            "chunk_id": "69f6eecb-fced-4b80-834b-0afe891be5b4",
+            "source_path": "docs/fastapi/tutorial/body.md",
+            "title": "Request Body",
+            "heading_path": "Request Body > Request body + path + query parameters",
+            "content": "You can also declare **body**, **path** and **query** parameters, all at the same time.\n\n**FastAPI** will recognize each of them and take the data from the correct place.\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\napp = FastAPI()\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item, q: str | None = None):\n    result = {\"item_id\": item_id, **item.model_dump()}\n    if q:\n        result.update({\"q\": q})\n    return result\n```\n\nThe function parameters will be recognized as follows:\n\n* If the parameter is also declared in the **path**, it will be used as a path parameter.\n* If the parameter is of a **singular type** (like `int`, `float`, `str`, `bool`, etc) it will be interpreted as a **query** parameter.\n* If the parameter is declared to be of the type of a **Pydantic model**, it will be interpreted as a request **body**.\n\n/// note\n\nFastAPI will know that the value of `q` is not required because of the default value `= None`.\n\nThe `str | None` is not used by FastAPI to determine that the value is not required, it will know it's not required because it has a default value of `= None`.",
+            "vector_score": 0.8317,
+            "rrf_score": 0.028439,
+            "rerank_score": 0.730379,
+            "vector_rank": 7,
+            "bm25_rank": 14,
+            "rerank_rank": 1
+          },
+          {
+            "index": 2,
+            "chunk_id": "b45a38c1-2283-4794-8841-ad040eff18c2",
+            "source_path": "docs/fastapi/advanced/path-operation-advanced-configuration.md",
+            "title": "Path Operation Advanced Configuration",
+            "heading_path": "Path Operation Advanced Configuration > OpenAPI Extra > Custom OpenAPI content type",
+            "content": "Nevertheless, although we are not using the default integrated functionality, we are still using a Pydantic model to manually generate the JSON Schema for the data that we want to receive in YAML.\n\nThen we use the request directly, and extract the body as `bytes`. This means that FastAPI won't even try to parse the request payload as JSON.\n\nAnd then in our code, we parse that YAML content directly, and then we are again using the same Pydantic model to validate the YAML content:\n\n```python\nimport yaml\nfrom fastapi import FastAPI, HTTPException, Request\nfrom pydantic import BaseModel, ValidationError\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    tags: list[str]\n\n@app.post(\n    \"/items/\",\n    openapi_extra={\n        \"requestBody\": {\n            \"content\": {\"application/x-yaml\": {\"schema\": Item.model_json_schema()}},\n            \"required\": True,\n        },\n    },\n)\nasync def create_item(request: Request):\n    raw_body = await request.body()\n    try:\n        data = yaml.safe_load(raw_body)\n    except yaml.YAMLError:\n        raise HTTPException(status_code=422, detail=\"Invalid YAML\")\n    try:\n        item = Item.model_validate(data)\n    except ValidationError as e:\n        raise HTTPException(status_code=422, detail=e.errors(include_url=False))\n    return item\n```\n\n/// tip\n\nHere we reuse the same Pydantic model.\n\nBut the same way, we could have validated it in some other way.\n\n///",
+            "vector_score": 0.8374,
+            "rrf_score": 0.031754,
+            "rerank_score": 0.730029,
+            "vector_rank": 4,
+            "bm25_rank": 2,
+            "rerank_rank": 2
+          },
+          {
+            "index": 3,
+            "chunk_id": "bd98e193-9f18-4613-8df4-fc59a49eae1f",
+            "source_path": "docs/fastapi/features.md",
+            "title": "Features",
+            "heading_path": "Features > Pydantic features",
+            "content": "**FastAPI** is fully compatible with (and based on) [**Pydantic**](https://pydantic.dev/docs/). So, any additional Pydantic code you have, will also work.\n\nIncluding external libraries also based on Pydantic, such as ORMs and ODMs for databases.\n\nThis also means that in many cases you can pass the same object you get from a request **directly to the database**, as everything is validated automatically.\n\nThe same applies the other way around, in many cases you can just pass the object you get from the database **directly to the client**.\n\nWith **FastAPI** you get all of **Pydantic**'s features (as FastAPI is based on Pydantic for all the data handling):",
+            "vector_score": 0.8582,
+            "rrf_score": 0.028442,
+            "rerank_score": 0.72932,
+            "vector_rank": 1,
+            "bm25_rank": 23,
+            "rerank_rank": 3
+          },
+          {
+            "index": 4,
+            "chunk_id": "5280ace4-f59d-4f5c-8009-18ac80ca1040",
+            "source_path": "docs/fastapi/tutorial/body-nested-models.md",
+            "title": "Body - Nested Models",
+            "heading_path": "Body - Nested Models > Bodies of arbitrary `dict`s",
+            "content": "And you get editor support everywhere.\n\nEven for items inside of lists:\n\n\n\nYou couldn't get this kind of editor support if you were working directly with `dict` instead of Pydantic models.\n\nBut you don't have to worry about them either, incoming dicts are converted automatically and your output is converted automatically to JSON too.\n\nYou can also declare a body as a `dict` with keys of some type and values of some other type.\n\nThis way, you don't have to know beforehand what the valid field/attribute names are (as would be the case with Pydantic models).\n\nThis would be useful if you want to receive keys that you don't already know.\n\n---\n\nAnother useful case is when you want to have keys of another type (e.g., `int`).\n\nThat's what we are going to see here.\n\nIn this case, you would accept any `dict` as long as it has `int` keys with `float` values:\n\n\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.post(\"/index-weights/\")\nasync def create_index_weights(weights: dict[int, float]):\n    return weights\n```\n\n\n/// tip\n\nKeep in mind that JSON only supports `str` as keys.\n\nBut Pydantic has automatic data conversion.\n\nThis means that, even though your API clients can only send strings as keys, as long as those strings contain pure integers, Pydantic will convert them and validate them.\n\nAnd the `dict` you receive as `weights` will actually have `int` keys and `float` values.\n\n///\n\nWith **FastAPI** you have the maximum flexibility provided by Pydantic models, while keeping your code simple, short and elegant.\n\nBut with all the benefits:\n\n* Editor support (completion everywhere!)\n* Data conversion (a.k.a. parsing / serialization)\n* Data validation\n* Schema documentation\n* Automatic docs",
+            "vector_score": 0.7849,
+            "rrf_score": 0.025504,
+            "rerank_score": 0.729303,
+            "vector_rank": 21,
+            "bm25_rank": 16,
+            "rerank_rank": 4
+          },
+          {
+            "index": 5,
+            "chunk_id": "3090c223-55f4-4245-85ae-5f98935f48f0",
+            "source_path": "docs/fastapi/tutorial/body-fields.md",
+            "title": "Body - Fields",
+            "heading_path": "Body - Fields > Import `Field`",
+            "content": "The same way you can declare additional validation and metadata in *path operation function* parameters with `Query`, `Path` and `Body`, you can declare validation and metadata inside of Pydantic models using Pydantic's `Field`.\n\nFirst, you have to import it:\n\n\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Body, FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = Field(\n        default=None, title=\"The description of the item\", max_length=300\n    )\n    price: float = Field(gt=0, description=\"The price must be greater than zero\")\n    tax: float | None = None\n\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Annotated[Item, Body(embed=True)]):\n    results = {\"item_id\": item_id, \"item\": item}\n    return results\n```\n\n\n\n/// warning\n\nNotice that `Field` is imported directly from `pydantic`, not from `fastapi` as are all the rest (`Query`, `Path`, `Body`, etc).\n\n///",
+            "vector_score": 0.8055,
+            "rrf_score": 0.028814,
+            "rerank_score": 0.729164,
+            "vector_rank": 12,
+            "bm25_rank": 7,
+            "rerank_rank": 5
+          }
+        ]
+      },
+      "total_latency_ms": 7069.16
+    },
+    "How does dependency injection with Depends work in FastAPI?": {
+      "query": "How does dependency injection with Depends work in FastAPI?",
+      "k": 5,
+      "vector": {
+        "query": "How does dependency injection with Depends work in FastAPI?",
+        "strategy": "vector",
+        "would_refuse": false,
+        "top_vector_score": 0.802,
+        "top_rerank_score": null,
+        "latency_ms": {
+          "candidate_retrieval": 99.67,
+          "rerank": null,
+          "total": 99.67
+        },
+        "results": [
+          {
+            "index": 1,
+            "chunk_id": "a2d9333a-83f8-42ab-b8d0-d3ae81029ea3",
+            "source_path": "docs/fastapi/tutorial/dependencies/index.md",
+            "title": "Dependencies",
+            "heading_path": "Dependencies > What is \"Dependency Injection\"",
+            "content": "**FastAPI** has a very powerful but intuitive **Dependency Injection** system.\n\nIt is designed to be very simple to use, and to make it very easy for any developer to integrate other components with **FastAPI**.\n\n**\"Dependency Injection\"** means, in programming, that there is a way for your code (in this case, your *path operation functions*) to declare things that it requires to work and use: \"dependencies\".\n\nAnd then, that system (in this case **FastAPI**) will take care of doing whatever is needed to provide your code with those needed dependencies (\"inject\" the dependencies).\n\nThis is very useful when you need to:\n\n* Have shared logic (the same code logic again and again).\n* Share database connections.\n* Enforce security, authentication, role requirements, etc.\n* And many other things...\n\nAll these, while minimizing code repetition.",
+            "vector_score": 0.802,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 1,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 2,
+            "chunk_id": "707429ef-86dd-4f0e-ac65-10cbf4f2a766",
+            "source_path": "docs/fastapi/advanced/advanced-dependencies.md",
+            "title": "Advanced Dependencies",
+            "heading_path": "Advanced Dependencies > Use the instance as a dependency",
+            "content": "Then, we could use this `checker` in a `Depends(checker)`, instead of `Depends(FixedContentQueryChecker)`, because the dependency is the instance, `checker`, not the class itself.\n\nAnd when solving the dependency, **FastAPI** will call this `checker` like:\n\n```Python\nchecker(q=\"somequery\")\n```\n\n...and pass whatever that returns as the value of the dependency in our *path operation function* as the parameter `fixed_content_included`:\n\n\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\n\nclass FixedContentQueryChecker:\n    def __init__(self, fixed_content: str):\n        self.fixed_content = fixed_content\n\n    def __call__(self, q: str = \"\"):\n        if q:\n            return self.fixed_content in q\n        return False\n\n\nchecker = FixedContentQueryChecker(\"bar\")\n\n\n@app.get(\"/query-checker/\")\nasync def read_query_check(fixed_content_included: Annotated[bool, Depends(checker)]):\n    return {\"fixed_content_in_query\": fixed_content_included}\n```\n\n\n/// tip\n\nAll this might seem contrived. And it might not be very clear how it is useful yet.\n\nThese examples are intentionally simple, but show how it all works.\n\nIn the chapters about security, there are utility functions that are implemented in this same way.\n\nIf you understood all this, you already know how those utility tools for security work underneath.\n\n///",
+            "vector_score": 0.7951,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 2,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 3,
+            "chunk_id": "16db43f9-55f7-43db-95df-e9e25103d035",
+            "source_path": "docs/fastapi/features.md",
+            "title": "Features",
+            "heading_path": "Features > FastAPI features > Dependency Injection",
+            "content": "FastAPI includes an extremely easy to use, but extremely powerful Dependency Injection system.\n\n* Even dependencies can have dependencies, creating a hierarchy or **\"graph\" of dependencies**.\n* All **automatically handled** by the framework.\n* All the dependencies can require data from requests and **augment the path operation** constraints and automatic documentation.\n* **Automatic validation** even for *path operation* parameters defined in dependencies.\n* Support for complex user authentication systems, **database connections**, etc.\n* **No compromise** with databases, frontends, etc. But easy integration with all of them.",
+            "vector_score": 0.7877,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 3,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 4,
+            "chunk_id": "24c47a41-e2a5-4f42-b429-0c79bbeefe6a",
+            "source_path": "docs/fastapi/tutorial/dependencies/sub-dependencies.md",
+            "title": "Sub-dependencies",
+            "heading_path": "Sub-dependencies > Use the dependency",
+            "content": "Then we can use the dependency with:\n\n\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Cookie, Depends, FastAPI\n\napp = FastAPI()\n\n\ndef query_extractor(q: str | None = None):\n    return q\n\n\ndef query_or_cookie_extractor(\n    q: Annotated[str, Depends(query_extractor)],\n    last_query: Annotated[str | None, Cookie()] = None,\n):\n    if not q:\n        return last_query\n    return q\n\n\n@app.get(\"/items/\")\nasync def read_query(\n    query_or_default: Annotated[str, Depends(query_or_cookie_extractor)],\n):\n    return {\"q_or_cookie\": query_or_default}\n```\n\n\n/// note\n\nNotice that we are only declaring one dependency in the *path operation function*, the `query_or_cookie_extractor`.\n\nBut **FastAPI** will know that it has to solve `query_extractor` first, to pass the results of that to `query_or_cookie_extractor` while calling it.\n\n///\n\n```mermaid\ngraph TB\n\nquery_extractor([\"query_extractor\"])\nquery_or_cookie_extractor([\"query_or_cookie_extractor\"])\n\nread_query[\"/items/\"]\n\nquery_extractor --> query_or_cookie_extractor --> read_query\n```",
+            "vector_score": 0.785,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 4,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 5,
+            "chunk_id": "53a9c789-bda3-4f29-9259-4ced51bcae84",
+            "source_path": "docs/fastapi/tutorial/dependencies/index.md",
+            "title": "Dependencies",
+            "heading_path": "Dependencies > First Steps > Create a dependency, or \"dependable\"",
+            "content": "Let's see a very simple example. It will be so simple that it is not very useful, for now.\n\nBut this way we can focus on how the **Dependency Injection** system works.\n\nLet's first focus on the dependency.\n\nIt is just a function that can take all the same parameters that a *path operation function* can take:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\nasync def common_parameters(q: str | None = None, skip: int = 0, limit: int = 100):\n    return {\"q\": q, \"skip\": skip, \"limit\": limit}\n\n@app.get(\"/items/\")\nasync def read_items(commons: Annotated[dict, Depends(common_parameters)]):\n    return commons\n\n@app.get(\"/users/\")\nasync def read_users(commons: Annotated[dict, Depends(common_parameters)]):\n    return commons\n```\n\nThat's it.\n\n**2 lines**.\n\nAnd it has the same shape and structure that all your *path operation functions* have.\n\nYou can think of it as a *path operation function* without the \"decorator\" (without the `@app.get(\"/some-path\")`).\n\nAnd it can return anything you want.\n\nIn this case, this dependency expects:\n\n* An optional query parameter `q` that is a `str`.\n* An optional query parameter `skip` that is an `int`, and by default is `0`.\n* An optional query parameter `limit` that is an `int`, and by default is `100`.\n\nAnd then it just returns a `dict` containing those values.\n\n/// note\n\nFastAPI added support for `Annotated` (and started recommending it) in version 0.95.0.\n\nIf you have an older version, you would get errors when trying to use `Annotated`.",
+            "vector_score": 0.7802,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 5,
+            "bm25_rank": null,
+            "rerank_rank": null
+          }
+        ]
+      },
+      "hybrid_rerank": {
+        "query": "How does dependency injection with Depends work in FastAPI?",
+        "strategy": "hybrid-bm25-rerank",
+        "would_refuse": false,
+        "top_vector_score": 0.802,
+        "top_rerank_score": 0.730878,
+        "latency_ms": {
+          "candidate_retrieval": 80.2,
+          "rerank": 7432.01,
+          "total": 7512.21
+        },
+        "results": [
+          {
+            "index": 1,
+            "chunk_id": "a2d9333a-83f8-42ab-b8d0-d3ae81029ea3",
+            "source_path": "docs/fastapi/tutorial/dependencies/index.md",
+            "title": "Dependencies",
+            "heading_path": "Dependencies > What is \"Dependency Injection\"",
+            "content": "**FastAPI** has a very powerful but intuitive **Dependency Injection** system.\n\nIt is designed to be very simple to use, and to make it very easy for any developer to integrate other components with **FastAPI**.\n\n**\"Dependency Injection\"** means, in programming, that there is a way for your code (in this case, your *path operation functions*) to declare things that it requires to work and use: \"dependencies\".\n\nAnd then, that system (in this case **FastAPI**) will take care of doing whatever is needed to provide your code with those needed dependencies (\"inject\" the dependencies).\n\nThis is very useful when you need to:\n\n* Have shared logic (the same code logic again and again).\n* Share database connections.\n* Enforce security, authentication, role requirements, etc.\n* And many other things...\n\nAll these, while minimizing code repetition.",
+            "vector_score": 0.802,
+            "rrf_score": 0.032787,
+            "rerank_score": 0.730878,
+            "vector_rank": 1,
+            "bm25_rank": 1,
+            "rerank_rank": 1
+          },
+          {
+            "index": 2,
+            "chunk_id": "53a9c789-bda3-4f29-9259-4ced51bcae84",
+            "source_path": "docs/fastapi/tutorial/dependencies/index.md",
+            "title": "Dependencies",
+            "heading_path": "Dependencies > First Steps > Create a dependency, or \"dependable\"",
+            "content": "Let's see a very simple example. It will be so simple that it is not very useful, for now.\n\nBut this way we can focus on how the **Dependency Injection** system works.\n\nLet's first focus on the dependency.\n\nIt is just a function that can take all the same parameters that a *path operation function* can take:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\nasync def common_parameters(q: str | None = None, skip: int = 0, limit: int = 100):\n    return {\"q\": q, \"skip\": skip, \"limit\": limit}\n\n@app.get(\"/items/\")\nasync def read_items(commons: Annotated[dict, Depends(common_parameters)]):\n    return commons\n\n@app.get(\"/users/\")\nasync def read_users(commons: Annotated[dict, Depends(common_parameters)]):\n    return commons\n```\n\nThat's it.\n\n**2 lines**.\n\nAnd it has the same shape and structure that all your *path operation functions* have.\n\nYou can think of it as a *path operation function* without the \"decorator\" (without the `@app.get(\"/some-path\")`).\n\nAnd it can return anything you want.\n\nIn this case, this dependency expects:\n\n* An optional query parameter `q` that is a `str`.\n* An optional query parameter `skip` that is an `int`, and by default is `0`.\n* An optional query parameter `limit` that is an `int`, and by default is `100`.\n\nAnd then it just returns a `dict` containing those values.\n\n/// note\n\nFastAPI added support for `Annotated` (and started recommending it) in version 0.95.0.\n\nIf you have an older version, you would get errors when trying to use `Annotated`.",
+            "vector_score": 0.7802,
+            "rrf_score": 0.029877,
+            "rerank_score": 0.730842,
+            "vector_rank": 5,
+            "bm25_rank": 9,
+            "rerank_rank": 2
+          },
+          {
+            "index": 3,
+            "chunk_id": "16db43f9-55f7-43db-95df-e9e25103d035",
+            "source_path": "docs/fastapi/features.md",
+            "title": "Features",
+            "heading_path": "Features > FastAPI features > Dependency Injection",
+            "content": "FastAPI includes an extremely easy to use, but extremely powerful Dependency Injection system.\n\n* Even dependencies can have dependencies, creating a hierarchy or **\"graph\" of dependencies**.\n* All **automatically handled** by the framework.\n* All the dependencies can require data from requests and **augment the path operation** constraints and automatic documentation.\n* **Automatic validation** even for *path operation* parameters defined in dependencies.\n* Support for complex user authentication systems, **database connections**, etc.\n* **No compromise** with databases, frontends, etc. But easy integration with all of them.",
+            "vector_score": 0.7877,
+            "rrf_score": 0.031498,
+            "rerank_score": 0.730782,
+            "vector_rank": 3,
+            "bm25_rank": 4,
+            "rerank_rank": 3
+          },
+          {
+            "index": 4,
+            "chunk_id": "f4f81153-603d-4053-b50a-9bc62f0b74c7",
+            "source_path": "docs/fastapi/tutorial/dependencies/index.md",
+            "title": "Dependencies",
+            "heading_path": "Dependencies > Simple and Powerful",
+            "content": "The simplicity of the dependency injection system makes **FastAPI** compatible with:\n\n* all the relational databases\n* NoSQL databases\n* external packages\n* external APIs\n* authentication and authorization systems\n* API usage monitoring systems\n* response data injection systems\n* etc.\n\nAlthough the hierarchical dependency injection system is very simple to define and use, it's still very powerful.\n\nYou can define dependencies that in turn can define dependencies themselves.\n\nIn the end, a hierarchical tree of dependencies is built, and the **Dependency Injection** system takes care of solving all these dependencies for you (and their sub-dependencies) and providing (injecting) the results at each step.\n\nFor example, let's say you have 4 API endpoints (*path operations*):\n\n* `/items/public/`\n* `/items/private/`\n* `/users/{user_id}/activate`\n* `/items/pro/`\n\nthen you could add different permission requirements for each of them just with dependencies and sub-dependencies:\n\n```mermaid\ngraph TB\n\ncurrent_user([\"current_user\"])\nactive_user([\"active_user\"])\nadmin_user([\"admin_user\"])\npaying_user([\"paying_user\"])\n\npublic[\"/items/public/\"]\nprivate[\"/items/private/\"]\nactivate_user[\"/users/{user_id}/activate\"]\npro_items[\"/items/pro/\"]\n\ncurrent_user --> active_user\nactive_user --> admin_user\nactive_user --> paying_user\n\ncurrent_user --> public\nactive_user --> private\nadmin_user --> activate_user\npaying_user --> pro_items\n```\n\nAll these dependencies, while declaring their requirements, also add parameters, validations, etc. to your *path operations*.\n\n**FastAPI** will take care of adding it all to the OpenAPI schema, so that it is shown in the interactive documentation systems.",
+            "vector_score": 0.7672,
+            "rrf_score": 0.029877,
+            "rerank_score": 0.73076,
+            "vector_rank": 9,
+            "bm25_rank": 5,
+            "rerank_rank": 4
+          },
+          {
+            "index": 5,
+            "chunk_id": "e3b68a98-91cd-4f13-b48d-0e591dcafcbf",
+            "source_path": "docs/fastapi/tutorial/dependencies/index.md",
+            "title": "Dependencies",
+            "heading_path": "Dependencies > Simple usage",
+            "content": "All the request declarations, validations and requirements of your dependencies (and sub-dependencies) will be integrated in the same OpenAPI schema.\n\nSo, the interactive docs will have all the information from these dependencies too:\n\nIf you look at it, *path operation functions* are declared to be used whenever a *path* and *operation* matches, and then **FastAPI** takes care of calling the function with the correct parameters, extracting the data from the request.\n\nActually, all (or most) of the web frameworks work in this same way.\n\nYou never call those functions directly. They are called by your framework (in this case, **FastAPI**).\n\nWith the Dependency Injection system, you can also tell **FastAPI** that your *path operation function* also \"depends\" on something else that should be executed before your *path operation function*, and **FastAPI** will take care of executing it and \"injecting\" the results.\n\nOther common terms for this same idea of \"dependency injection\" are:\n\n* resources\n* providers\n* services\n* injectables\n* components",
+            "vector_score": 0.7695,
+            "rrf_score": 0.030835,
+            "rerank_score": 0.730569,
+            "vector_rank": 8,
+            "bm25_rank": 2,
+            "rerank_rank": 5
+          }
+        ]
+      },
+      "total_latency_ms": 7612.09
+    },
+    "How do you run background tasks after returning a response in FastAPI?": {
+      "query": "How do you run background tasks after returning a response in FastAPI?",
+      "k": 5,
+      "vector": {
+        "query": "How do you run background tasks after returning a response in FastAPI?",
+        "strategy": "vector",
+        "would_refuse": false,
+        "top_vector_score": 0.8185,
+        "top_rerank_score": null,
+        "latency_ms": {
+          "candidate_retrieval": 90.82,
+          "rerank": null,
+          "total": 90.82
+        },
+        "results": [
+          {
+            "index": 1,
+            "chunk_id": "c2ac64dc-5897-44ec-b3eb-479b71a8aee7",
+            "source_path": "docs/fastapi/tutorial/background-tasks.md",
+            "title": "Background Tasks",
+            "heading_path": "Background Tasks",
+            "content": "You can define background tasks to be run *after* returning a response.\n\nThis is useful for operations that need to happen after a request, but that the client doesn't really have to be waiting for the operation to complete before receiving the response.\n\nThis includes, for example:\n\n* Email notifications sent after performing an action:\n    * As connecting to an email server and sending an email tends to be \"slow\" (several seconds), you can return the response right away and send the email notification in the background.\n* Processing data:\n    * For example, let's say you receive a file that must go through a slow process, you can return a response of \"Accepted\" (HTTP 202) and process the file in the background.",
+            "vector_score": 0.8185,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 1,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 2,
+            "chunk_id": "5778c889-1387-414a-9423-b32a877a3499",
+            "source_path": "docs/fastapi/tutorial/background-tasks.md",
+            "title": "Background Tasks",
+            "heading_path": "Background Tasks > Technical Details",
+            "content": "The class `BackgroundTasks` comes directly from [`starlette.background`](https://starlette.dev/background/).\n\nIt is imported/included directly into FastAPI so that you can import it from `fastapi` and avoid accidentally importing the alternative `BackgroundTask` (without the `s` at the end) from `starlette.background`.\n\nBy only using `BackgroundTasks` (and not `BackgroundTask`), it's then possible to use it as a *path operation function* parameter and have **FastAPI** handle the rest for you, just like when using the `Request` object directly.\n\nIt's still possible to use `BackgroundTask` alone in FastAPI, but you have to create the object in your code and return a Starlette `Response` including it.\n\nYou can see more details in [Starlette's official docs for Background Tasks](https://starlette.dev/background/).",
+            "vector_score": 0.7982,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 2,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 3,
+            "chunk_id": "81b941ae-be4c-469e-99ac-2635faada6a7",
+            "source_path": "docs/fastapi/advanced/advanced-dependencies.md",
+            "title": "Advanced Dependencies",
+            "heading_path": "Advanced Dependencies > Dependencies with `yield`, `HTTPException`, `except` and Background Tasks > Background Tasks and Dependencies with `yield`, Technical Details",
+            "content": "Before FastAPI 0.106.0, raising exceptions after `yield` was not possible, the exit code in dependencies with `yield` was executed *after* the response was sent, so [Exception Handlers](../tutorial/handling-errors.md#install-custom-exception-handlers) would have already run.\n\nThis was designed this way mainly to allow using the same objects \"yielded\" by dependencies inside of background tasks, because the exit code would be executed after the background tasks were finished.\n\nThis was changed in FastAPI 0.106.0 with the intention to not hold resources while waiting for the response to travel through the network.\n\n/// tip\n\nAdditionally, a background task is normally an independent set of logic that should be handled separately, with its own resources (e.g. its own database connection).\n\nSo, this way you will probably have cleaner code.\n\n///\n\nIf you used to rely on this behavior, now you should create the resources for background tasks inside the background task itself, and use internally only data that doesn't depend on the resources of dependencies with `yield`.\n\nFor example, instead of using the same database session, you would create a new database session inside of the background task, and you would obtain the objects from the database using this new session. And then instead of passing the object from the database as a parameter to the background task function, you would pass the ID of that object and then obtain the object again inside the background task function.",
+            "vector_score": 0.7967,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 3,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 4,
+            "chunk_id": "cf0f813a-4f8d-400f-a96c-5f62aeeb6ad0",
+            "source_path": "docs/fastapi/advanced/response-change-status-code.md",
+            "title": "Response - Change Status Code",
+            "heading_path": "Response - Change Status Code > Use a `Response` parameter",
+            "content": "You can declare a parameter of type `Response` in your *path operation function* (as you can do for cookies and headers).\n\nAnd then you can set the `status_code` in that *temporary* response object.\n\n\n\n```python\nfrom fastapi import FastAPI, Response, status\n\napp = FastAPI()\n\ntasks = {\"foo\": \"Listen to the Bar Fighters\"}\n\n\n@app.put(\"/get-or-create-task/{task_id}\", status_code=200)\ndef get_or_create_task(task_id: str, response: Response):\n    if task_id not in tasks:\n        tasks[task_id] = \"This didn't exist before\"\n        response.status_code = status.HTTP_201_CREATED\n    return tasks[task_id]\n```\n\n\nAnd then you can return any object you need, as you normally would (a `dict`, a database model, etc).\n\nAnd if you declared a `response_model`, it will still be used to filter and convert the object you returned.\n\n**FastAPI** will use that *temporary* response to extract the status code (also cookies and headers), and will put them in the final response that contains the value you returned, filtered by any `response_model`.\n\nYou can also declare the `Response` parameter in dependencies, and set the status code in them. But keep in mind that the last one to be set will win.",
+            "vector_score": 0.7954,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 4,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 5,
+            "chunk_id": "772a9ac2-9c3e-4eb8-b955-9dbf1809d73e",
+            "source_path": "docs/fastapi/tutorial/background-tasks.md",
+            "title": "Background Tasks",
+            "heading_path": "Background Tasks > Dependency Injection",
+            "content": "Using `BackgroundTasks` also works with the dependency injection system, you can declare a parameter of type `BackgroundTasks` at multiple levels: in a *path operation function*, in a dependency (dependable), in a sub-dependency, etc.\n\n**FastAPI** knows what to do in each case and how to reuse the same object, so that all the background tasks are merged together and are run in the background afterwards:\n\n\n\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import BackgroundTasks, Depends, FastAPI\n\napp = FastAPI()\n\n\ndef write_log(message: str):\n    with open(\"log.txt\", mode=\"a\") as log:\n        log.write(message)\n\n\ndef get_query(background_tasks: BackgroundTasks, q: str | None = None):\n    if q:\n        message = f\"found query: {q}\\n\"\n        background_tasks.add_task(write_log, message)\n    return q\n\n\n@app.post(\"/send-notification/{email}\")\nasync def send_notification(\n    email: str, background_tasks: BackgroundTasks, q: Annotated[str, Depends(get_query)]\n):\n    message = f\"message to {email}\\n\"\n    background_tasks.add_task(write_log, message)\n    return {\"message\": \"Message sent\"}\n```\n\n\n\nIn this example, the messages will be written to the `log.txt` file *after* the response is sent.\n\nIf there was a query in the request, it will be written to the log in a background task.\n\nAnd then another background task generated at the *path operation function* will write a message using the `email` path parameter.",
+            "vector_score": 0.7954,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 5,
+            "bm25_rank": null,
+            "rerank_rank": null
+          }
+        ]
+      },
+      "hybrid_rerank": {
+        "query": "How do you run background tasks after returning a response in FastAPI?",
+        "strategy": "hybrid-bm25-rerank",
+        "would_refuse": false,
+        "top_vector_score": 0.8185,
+        "top_rerank_score": 0.730815,
+        "latency_ms": {
+          "candidate_retrieval": 86.96,
+          "rerank": 6578.33,
+          "total": 6665.29
+        },
+        "results": [
+          {
+            "index": 1,
+            "chunk_id": "60bbf888-f05f-4aa3-983b-e45ceb57f74d",
+            "source_path": "docs/fastapi/advanced/opentelemetry.md",
+            "title": "OpenTelemetry",
+            "heading_path": "OpenTelemetry > Customize telemetry > Trace request operations",
+            "content": "By default, request traces include spans for resolving dependencies, running your path operation function, serializing the response, and running each task in FastAPI's `BackgroundTasks`. These spans use the same provider and exporters.\n\nBackground task spans remain part of the request's trace. They run after the HTTP response span ends, so they do not increase the measured response time.\n\nTo record only the HTTP request span, set `operation_spans` to `False`:\n\n\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI(telemetry={\"operation_spans\": False})\n\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: int):\n    return {\"item_id\": item_id}\n```",
+            "vector_score": 0.7558,
+            "rrf_score": 0.028577,
+            "rerank_score": 0.730815,
+            "vector_rank": 11,
+            "bm25_rank": 9,
+            "rerank_rank": 1
+          },
+          {
+            "index": 2,
+            "chunk_id": "772a9ac2-9c3e-4eb8-b955-9dbf1809d73e",
+            "source_path": "docs/fastapi/tutorial/background-tasks.md",
+            "title": "Background Tasks",
+            "heading_path": "Background Tasks > Dependency Injection",
+            "content": "Using `BackgroundTasks` also works with the dependency injection system, you can declare a parameter of type `BackgroundTasks` at multiple levels: in a *path operation function*, in a dependency (dependable), in a sub-dependency, etc.\n\n**FastAPI** knows what to do in each case and how to reuse the same object, so that all the background tasks are merged together and are run in the background afterwards:\n\n\n\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import BackgroundTasks, Depends, FastAPI\n\napp = FastAPI()\n\n\ndef write_log(message: str):\n    with open(\"log.txt\", mode=\"a\") as log:\n        log.write(message)\n\n\ndef get_query(background_tasks: BackgroundTasks, q: str | None = None):\n    if q:\n        message = f\"found query: {q}\\n\"\n        background_tasks.add_task(write_log, message)\n    return q\n\n\n@app.post(\"/send-notification/{email}\")\nasync def send_notification(\n    email: str, background_tasks: BackgroundTasks, q: Annotated[str, Depends(get_query)]\n):\n    message = f\"message to {email}\\n\"\n    background_tasks.add_task(write_log, message)\n    return {\"message\": \"Message sent\"}\n```\n\n\n\nIn this example, the messages will be written to the `log.txt` file *after* the response is sent.\n\nIf there was a query in the request, it will be written to the log in a background task.\n\nAnd then another background task generated at the *path operation function* will write a message using the `email` path parameter.",
+            "vector_score": 0.7954,
+            "rrf_score": 0.03101,
+            "rerank_score": 0.730702,
+            "vector_rank": 5,
+            "bm25_rank": 4,
+            "rerank_rank": 2
+          },
+          {
+            "index": 3,
+            "chunk_id": "c7879a95-6d32-4704-99d7-294f4a387f5f",
+            "source_path": "docs/fastapi/tutorial/middleware.md",
+            "title": "Middleware",
+            "heading_path": "Middleware",
+            "content": "You can add middleware to **FastAPI** applications.\n\nA \"middleware\" is a function that works with every **request** before it is processed by any specific *path operation*. And also with every **response** before returning it.\n\n* It takes each **request** that comes to your application.\n* It can then do something to that **request** or run any needed code.\n* Then it passes the **request** to be processed by the rest of the application (by some *path operation*).\n* It then takes the **response** generated by the application (by some *path operation*).\n* It can do something to that **response** or run any needed code.\n* Then it returns the **response**.\n\n/// note | Technical Details\n\nIf you have dependencies with `yield`, the exit code will run *after* the middleware.\n\nIf there were any background tasks (covered in the [Background Tasks](background-tasks.md) section, you will see it later), they will run *after* all the middleware.\n\n///",
+            "vector_score": 0.7412,
+            "rrf_score": 0.028739,
+            "rerank_score": 0.730685,
+            "vector_rank": 21,
+            "bm25_rank": 1,
+            "rerank_rank": 3
+          },
+          {
+            "index": 4,
+            "chunk_id": "5778c889-1387-414a-9423-b32a877a3499",
+            "source_path": "docs/fastapi/tutorial/background-tasks.md",
+            "title": "Background Tasks",
+            "heading_path": "Background Tasks > Technical Details",
+            "content": "The class `BackgroundTasks` comes directly from [`starlette.background`](https://starlette.dev/background/).\n\nIt is imported/included directly into FastAPI so that you can import it from `fastapi` and avoid accidentally importing the alternative `BackgroundTask` (without the `s` at the end) from `starlette.background`.\n\nBy only using `BackgroundTasks` (and not `BackgroundTask`), it's then possible to use it as a *path operation function* parameter and have **FastAPI** handle the rest for you, just like when using the `Request` object directly.\n\nIt's still possible to use `BackgroundTask` alone in FastAPI, but you have to create the object in your code and return a Starlette `Response` including it.\n\nYou can see more details in [Starlette's official docs for Background Tasks](https://starlette.dev/background/).",
+            "vector_score": 0.7982,
+            "rrf_score": 0.030835,
+            "rerank_score": 0.730633,
+            "vector_rank": 2,
+            "bm25_rank": 8,
+            "rerank_rank": 4
+          },
+          {
+            "index": 5,
+            "chunk_id": "2b1bd759-1909-4d49-8b25-4bee3ff7af48",
+            "source_path": "docs/fastapi/tutorial/background-tasks.md",
+            "title": "Background Tasks",
+            "heading_path": "Background Tasks > Using `BackgroundTasks`",
+            "content": "First, import `BackgroundTasks` and define a parameter in your *path operation function* with a type declaration of `BackgroundTasks`:\n\n\n\n```python\nfrom fastapi import BackgroundTasks, FastAPI\n\napp = FastAPI()\n\n\ndef write_notification(email: str, message=\"\"):\n    with open(\"log.txt\", mode=\"w\") as email_file:\n        content = f\"notification for {email}: {message}\"\n        email_file.write(content)\n\n\n@app.post(\"/send-notification/{email}\")\nasync def send_notification(email: str, background_tasks: BackgroundTasks):\n    background_tasks.add_task(write_notification, email, message=\"some notification\")\n    return {\"message\": \"Notification sent in the background\"}\n```\n\n\n**FastAPI** will create the object of type `BackgroundTasks` for you and pass it as that parameter.",
+            "vector_score": 0.7771,
+            "rrf_score": 0.029437,
+            "rerank_score": 0.730578,
+            "vector_rank": 6,
+            "bm25_rank": 10,
+            "rerank_rank": 5
+          }
+        ]
+      },
+      "total_latency_ms": 6756.31
+    },
+    "How do I configure CORS middleware in FastAPI?": {
+      "query": "How do I configure CORS middleware in FastAPI?",
+      "k": 5,
+      "vector": {
+        "query": "How do I configure CORS middleware in FastAPI?",
+        "strategy": "vector",
+        "would_refuse": false,
+        "top_vector_score": 0.8246,
+        "top_rerank_score": null,
+        "latency_ms": {
+          "candidate_retrieval": 104.43,
+          "rerank": null,
+          "total": 104.43
+        },
+        "results": [
+          {
+            "index": 1,
+            "chunk_id": "aa7e78f5-31bf-4597-ad91-f401bcd34c0e",
+            "source_path": "docs/fastapi/tutorial/cors.md",
+            "title": "CORS (Cross-Origin Resource Sharing)",
+            "heading_path": "CORS (Cross-Origin Resource Sharing) > Use `CORSMiddleware`",
+            "content": "It's also possible to declare the list as `\"*\"` (a \"wildcard\") to say that all are allowed.\n\nBut that will only allow certain types of communication, excluding everything that involves credentials: Cookies, Authorization headers like those used with Bearer Tokens, etc.\n\nSo, for everything to work correctly, it's better to specify explicitly the allowed origins.\n\nYou can configure it in your **FastAPI** application using the `CORSMiddleware`.\n\n* Import `CORSMiddleware`.\n* Create a list of allowed origins (as strings).\n* Add it as a \"middleware\" to your **FastAPI** application.\n\nYou can also specify whether your backend allows:\n\n* Credentials (Authorization headers, Cookies, etc).\n* Specific HTTP methods (`POST`, `PUT`) or all of them with the wildcard `\"*\"`.\n* Specific HTTP headers or all of them with the wildcard `\"*\"`.\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost.tiangolo.com\",\n    \"https://localhost.tiangolo.com\",\n    \"http://localhost\",\n    \"http://localhost:8080\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.get(\"/\")\nasync def main():\n    return {\"message\": \"Hello World\"}\n```\n\nThe default parameters used by the `CORSMiddleware` implementation are restrictive by default, so you'll need to explicitly enable particular origins, methods, or headers, in order for browsers to be permitted to use them in a Cross-Domain context.\n\nThe following arguments are supported:",
+            "vector_score": 0.8246,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 1,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 2,
+            "chunk_id": "4ab1f15b-bd0d-4532-ab70-5c92d3bba9b0",
+            "source_path": "docs/fastapi/tutorial/cors.md",
+            "title": "CORS (Cross-Origin Resource Sharing)",
+            "heading_path": "CORS (Cross-Origin Resource Sharing) > More info",
+            "content": "For more info about CORS, check the [Mozilla CORS documentation](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS).\n\n/// note | Technical Details\n\nYou could also use `from starlette.middleware.cors import CORSMiddleware`.\n\n**FastAPI** provides several middlewares in `fastapi.middleware` just as a convenience for you, the developer. But most of the available middlewares come directly from Starlette.\n\n///",
+            "vector_score": 0.8129,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 2,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 3,
+            "chunk_id": "e1cfb9c1-edca-416c-a0be-695269a977f6",
+            "source_path": "docs/fastapi/advanced/middleware.md",
+            "title": "Advanced Middleware",
+            "heading_path": "Advanced Middleware > Adding ASGI middlewares",
+            "content": "As **FastAPI** is based on Starlette and implements the ASGI specification, you can use any ASGI middleware.\n\nA middleware doesn't have to be made for FastAPI or Starlette to work, as long as it follows the ASGI spec.\n\nIn general, ASGI middlewares are classes that expect to receive an ASGI app as the first argument.\n\nSo, in the documentation for third-party ASGI middlewares they will probably tell you to do something like:\n\n```Python\nfrom unicorn import UnicornMiddleware\n\napp = SomeASGIApp()\n\nnew_app = UnicornMiddleware(app, some_config=\"rainbow\")\n```\n\nBut FastAPI (actually Starlette) provides a simpler way to do it that makes sure that the internal middlewares handle server errors and custom exception handlers work properly.\n\nFor that, you use `app.add_middleware()` (as in the example for CORS).\n\n```Python\nfrom fastapi import FastAPI\nfrom unicorn import UnicornMiddleware\n\napp = FastAPI()\n\napp.add_middleware(UnicornMiddleware, some_config=\"rainbow\")\n```\n\n`app.add_middleware()` receives a middleware class as the first argument and any additional arguments to be passed to the middleware.",
+            "vector_score": 0.8118,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 3,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 4,
+            "chunk_id": "0f836202-58d6-41d6-abf4-7c786f919370",
+            "source_path": "docs/fastapi/tutorial/middleware.md",
+            "title": "Middleware",
+            "heading_path": "Middleware > Create a middleware",
+            "content": "To create a middleware you use the decorator `@app.middleware(\"http\")` on top of a function.\n\nThe middleware function receives:\n\n* The `request`.\n* A function `call_next` that will receive the `request` as a parameter.\n    * This function will pass the `request` to the corresponding *path operation*.\n    * Then it returns the `response` generated by the corresponding *path operation*.\n* You can then further modify the `response` before returning it.\n\n```python\nimport time\n\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.middleware(\"http\")\nasync def add_process_time_header(request: Request, call_next):\n    start_time = time.perf_counter()\n    response = await call_next(request)\n    process_time = time.perf_counter() - start_time\n    response.headers[\"X-Process-Time\"] = str(process_time)\n    return response\n```\n\n/// tip\n\nKeep in mind that custom proprietary headers can be added [using the `X-` prefix](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers).\n\nBut if you have custom headers that you want a client in a browser to be able to see, you need to add them to your CORS configurations ([CORS (Cross-Origin Resource Sharing)](cors.md)) using the parameter `expose_headers` documented in [Starlette's CORS docs](https://starlette.dev/middleware/#corsmiddleware).\n\n///\n\n/// note | Technical Details\n\nYou could also use `from starlette.requests import Request`.",
+            "vector_score": 0.7817,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 4,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 5,
+            "chunk_id": "89afd7be-ee8e-4e92-8267-d08b0080ea68",
+            "source_path": "docs/fastapi/advanced/middleware.md",
+            "title": "Advanced Middleware",
+            "heading_path": "Advanced Middleware",
+            "content": "In the main tutorial you read how to add [Custom Middleware](../tutorial/middleware.md) to your application.\n\nAnd then you also read how to handle [CORS with the `CORSMiddleware`](../tutorial/cors.md).\n\nIn this section we'll see how to use other middlewares.",
+            "vector_score": 0.7686,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 5,
+            "bm25_rank": null,
+            "rerank_rank": null
+          }
+        ]
+      },
+      "hybrid_rerank": {
+        "query": "How do I configure CORS middleware in FastAPI?",
+        "strategy": "hybrid-bm25-rerank",
+        "would_refuse": false,
+        "top_vector_score": 0.8246,
+        "top_rerank_score": 0.730905,
+        "latency_ms": {
+          "candidate_retrieval": 86.96,
+          "rerank": 7304.66,
+          "total": 7391.62
+        },
+        "results": [
+          {
+            "index": 1,
+            "chunk_id": "0f836202-58d6-41d6-abf4-7c786f919370",
+            "source_path": "docs/fastapi/tutorial/middleware.md",
+            "title": "Middleware",
+            "heading_path": "Middleware > Create a middleware",
+            "content": "To create a middleware you use the decorator `@app.middleware(\"http\")` on top of a function.\n\nThe middleware function receives:\n\n* The `request`.\n* A function `call_next` that will receive the `request` as a parameter.\n    * This function will pass the `request` to the corresponding *path operation*.\n    * Then it returns the `response` generated by the corresponding *path operation*.\n* You can then further modify the `response` before returning it.\n\n```python\nimport time\n\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.middleware(\"http\")\nasync def add_process_time_header(request: Request, call_next):\n    start_time = time.perf_counter()\n    response = await call_next(request)\n    process_time = time.perf_counter() - start_time\n    response.headers[\"X-Process-Time\"] = str(process_time)\n    return response\n```\n\n/// tip\n\nKeep in mind that custom proprietary headers can be added [using the `X-` prefix](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers).\n\nBut if you have custom headers that you want a client in a browser to be able to see, you need to add them to your CORS configurations ([CORS (Cross-Origin Resource Sharing)](cors.md)) using the parameter `expose_headers` documented in [Starlette's CORS docs](https://starlette.dev/middleware/#corsmiddleware).\n\n///\n\n/// note | Technical Details\n\nYou could also use `from starlette.requests import Request`.",
+            "vector_score": 0.7817,
+            "rrf_score": 0.031754,
+            "rerank_score": 0.730905,
+            "vector_rank": 4,
+            "bm25_rank": 2,
+            "rerank_rank": 1
+          },
+          {
+            "index": 2,
+            "chunk_id": "aa7e78f5-31bf-4597-ad91-f401bcd34c0e",
+            "source_path": "docs/fastapi/tutorial/cors.md",
+            "title": "CORS (Cross-Origin Resource Sharing)",
+            "heading_path": "CORS (Cross-Origin Resource Sharing) > Use `CORSMiddleware`",
+            "content": "It's also possible to declare the list as `\"*\"` (a \"wildcard\") to say that all are allowed.\n\nBut that will only allow certain types of communication, excluding everything that involves credentials: Cookies, Authorization headers like those used with Bearer Tokens, etc.\n\nSo, for everything to work correctly, it's better to specify explicitly the allowed origins.\n\nYou can configure it in your **FastAPI** application using the `CORSMiddleware`.\n\n* Import `CORSMiddleware`.\n* Create a list of allowed origins (as strings).\n* Add it as a \"middleware\" to your **FastAPI** application.\n\nYou can also specify whether your backend allows:\n\n* Credentials (Authorization headers, Cookies, etc).\n* Specific HTTP methods (`POST`, `PUT`) or all of them with the wildcard `\"*\"`.\n* Specific HTTP headers or all of them with the wildcard `\"*\"`.\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost.tiangolo.com\",\n    \"https://localhost.tiangolo.com\",\n    \"http://localhost\",\n    \"http://localhost:8080\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.get(\"/\")\nasync def main():\n    return {\"message\": \"Hello World\"}\n```\n\nThe default parameters used by the `CORSMiddleware` implementation are restrictive by default, so you'll need to explicitly enable particular origins, methods, or headers, in order for browsers to be permitted to use them in a Cross-Domain context.\n\nThe following arguments are supported:",
+            "vector_score": 0.8246,
+            "rrf_score": 0.031545,
+            "rerank_score": 0.730827,
+            "vector_rank": 1,
+            "bm25_rank": 6,
+            "rerank_rank": 2
+          },
+          {
+            "index": 3,
+            "chunk_id": "c7879a95-6d32-4704-99d7-294f4a387f5f",
+            "source_path": "docs/fastapi/tutorial/middleware.md",
+            "title": "Middleware",
+            "heading_path": "Middleware",
+            "content": "You can add middleware to **FastAPI** applications.\n\nA \"middleware\" is a function that works with every **request** before it is processed by any specific *path operation*. And also with every **response** before returning it.\n\n* It takes each **request** that comes to your application.\n* It can then do something to that **request** or run any needed code.\n* Then it passes the **request** to be processed by the rest of the application (by some *path operation*).\n* It then takes the **response** generated by the application (by some *path operation*).\n* It can do something to that **response** or run any needed code.\n* Then it returns the **response**.\n\n/// note | Technical Details\n\nIf you have dependencies with `yield`, the exit code will run *after* the middleware.\n\nIf there were any background tasks (covered in the [Background Tasks](background-tasks.md) section, you will see it later), they will run *after* all the middleware.\n\n///",
+            "vector_score": 0.7367,
+            "rrf_score": 0.028219,
+            "rerank_score": 0.727032,
+            "vector_rank": 8,
+            "bm25_rank": 14,
+            "rerank_rank": 3
+          },
+          {
+            "index": 4,
+            "chunk_id": "f557feb8-fe32-4af5-93c3-5cca4dc8d041",
+            "source_path": "docs/fastapi/fastapi-cli.md",
+            "title": "FastAPI CLI",
+            "heading_path": "FastAPI CLI > Configure the app `entrypoint` in `pyproject.toml`",
+            "content": "You can configure where your app is located in a `pyproject.toml` file like:\n\n```toml\n[tool.fastapi]\nentrypoint = \"main:app\"\n```\n\nThat `entrypoint` will tell the `fastapi` command that it should import the app like:\n\n```python\nfrom main import app\n```\n\nIf your code was structured like:\n\n```\n.\n\u251c\u2500\u2500 backend\n\u2502\u00a0\u00a0 \u251c\u2500\u2500 main.py\n\u2502\u00a0\u00a0 \u251c\u2500\u2500 __init__.py\n```\n\nThen you would set the `entrypoint` as:\n\n```toml\n[tool.fastapi]\nentrypoint = \"backend.main:app\"\n```\n\nwhich would be equivalent to:\n\n```python\nfrom backend.main import app\n```",
+            "vector_score": 0.7187,
+            "rrf_score": 0.024448,
+            "rerank_score": 0.707355,
+            "vector_rank": 18,
+            "bm25_rank": 26,
+            "rerank_rank": 4
+          },
+          {
+            "index": 5,
+            "chunk_id": "fc41d0b8-2f6e-4036-bca7-8f5eecc70354",
+            "source_path": "docs/fastapi/tutorial/middleware.md",
+            "title": "Middleware",
+            "heading_path": "Middleware > Create a middleware > Before and after the `response`",
+            "content": "///\n\n/// note | Technical Details\n\nYou could also use `from starlette.requests import Request`.\n\n**FastAPI** provides it as a convenience for you, the developer. But it comes directly from Starlette.\n\n///\n\nYou can add code to be run with the `request`,  before any *path operation* receives it.\n\nAnd also after the `response` is generated, before returning it.\n\nFor example, you could add a custom header `X-Process-Time` containing the time in seconds that it took to process the request and generate a response:\n\n\n\n```python\nimport time\n\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n\n@app.middleware(\"http\")\nasync def add_process_time_header(request: Request, call_next):\n    start_time = time.perf_counter()\n    response = await call_next(request)\n    process_time = time.perf_counter() - start_time\n    response.headers[\"X-Process-Time\"] = str(process_time)\n    return response\n```\n\n\n/// tip\n\nHere we use [`time.perf_counter()`](https://docs.python.org/3/library/time.html#time.perf_counter) instead of `time.time()` because it can be more precise for these use cases. \ud83e\udd13\n\n///",
+            "vector_score": 0.7087,
+            "rrf_score": 0.024786,
+            "rerank_score": 0.699196,
+            "vector_rank": 26,
+            "bm25_rank": 16,
+            "rerank_rank": 5
+          }
+        ]
+      },
+      "total_latency_ms": 7496.26
+    },
+    "What is the capital of France?": {
+      "query": "What is the capital of France?",
+      "k": 5,
+      "vector": {
+        "query": "What is the capital of France?",
+        "strategy": "vector",
+        "would_refuse": true,
+        "top_vector_score": 0.4275,
+        "top_rerank_score": null,
+        "latency_ms": {
+          "candidate_retrieval": 86.1,
+          "rerank": null,
+          "total": 86.1
+        },
+        "results": [
+          {
+            "index": 1,
+            "chunk_id": "a6cb707a-d5a9-4c05-85c4-b5980a3615dd",
+            "source_path": "docs/fastapi/python-types.md",
+            "title": "Python Types Intro",
+            "heading_path": "Python Types Intro > More motivation",
+            "content": "Check this function, it already has type hints:\n\n\n\n```python\ndef get_name_with_age(name: str, age: int):\n    name_with_age = name + \" is this old: \" + age\n    return name_with_age\n```\n\n\nBecause the editor knows the types of the variables, you don't only get completion, you also get error checks:\n\n\n\nNow you know that you have to fix it, convert `age` to a string with `str(age)`:\n\n\n\n```python\ndef get_name_with_age(name: str, age: int):\n    name_with_age = name + \" is this old: \" + str(age)\n    return name_with_age\n```",
+            "vector_score": 0.4275,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 1,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 2,
+            "chunk_id": "6af7334a-8886-4d83-a959-4a02f5bfb0f3",
+            "source_path": "docs/fastapi/tutorial/cors.md",
+            "title": "CORS (Cross-Origin Resource Sharing)",
+            "heading_path": "CORS (Cross-Origin Resource Sharing) > Origin",
+            "content": "[CORS or \"Cross-Origin Resource Sharing\"](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) refers to the situations when a frontend running in a browser has JavaScript code that communicates with a backend, and the backend is in a different \"origin\" than the frontend.\n\nAn origin is the combination of protocol (`http`, `https`), domain (`myapp.com`, `localhost`, `localhost.tiangolo.com`), and port (`80`, `443`, `8080`).\n\nSo, all these are different origins:\n\n* `http://localhost`\n* `https://localhost`\n* `http://localhost:8080`\n\nEven if they are all in `localhost`, they use different protocols or ports, so, they are different \"origins\".",
+            "vector_score": 0.4206,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 2,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 3,
+            "chunk_id": "4e2819c1-8d83-471f-b372-18f01c2517b1",
+            "source_path": "docs/fastapi/history-design-future.md",
+            "title": "History, Design and Future",
+            "heading_path": "History, Design and Future",
+            "content": "Some time ago, [a **FastAPI** user asked](https://github.com/fastapi/fastapi/issues/3#issuecomment-454956920):\n\n> What\u2019s the history of this project? It seems to have come from nowhere to awesome in a few weeks [...]\n\nHere's a little bit of that history.",
+            "vector_score": 0.4144,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 3,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 4,
+            "chunk_id": "5fcc159a-98a0-4dc0-97b0-b670ea3c5ba5",
+            "source_path": "docs/fastapi/python-types.md",
+            "title": "Python Types Intro",
+            "heading_path": "Python Types Intro > Motivation",
+            "content": "Let's start with a simple example:\n\n\n\n```python\ndef get_full_name(first_name, last_name):\n    full_name = first_name.title() + \" \" + last_name.title()\n    return full_name\n\n\nprint(get_full_name(\"john\", \"doe\"))\n```\n\n\nCalling this program outputs:\n\n```\nJohn Doe\n```\n\nThe function does the following:\n\n* Takes a `first_name` and `last_name`.\n* Converts the first letter of each one to upper case with `title()`.\n* Concatenates them with a space in the middle.\n\n\n\n```python\ndef get_full_name(first_name, last_name):\n    full_name = first_name.title() + \" \" + last_name.title()\n    return full_name\n\n\nprint(get_full_name(\"john\", \"doe\"))\n```",
+            "vector_score": 0.4051,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 4,
+            "bm25_rank": null,
+            "rerank_rank": null
+          },
+          {
+            "index": 5,
+            "chunk_id": "61fbf10a-26a9-4b57-b9c8-6eee21a3a5e0",
+            "source_path": "docs/fastapi/alternatives.md",
+            "title": "Alternatives, Inspiration and Comparisons",
+            "heading_path": "Alternatives, Inspiration and Comparisons > Previous tools > [Django](https://www.djangoproject.com/)",
+            "content": "It's the most popular Python framework and is widely trusted. It is used to build systems like Instagram.\n\nIt's relatively tightly coupled with relational databases (like MySQL or PostgreSQL), so, having a NoSQL database (like Couchbase, MongoDB, Cassandra, etc) as the main store engine is not very easy.\n\nIt was created to generate the HTML in the backend, not to create APIs used by a modern frontend (like React, Vue.js and Angular) or by other systems (like IoT devices) communicating with it.",
+            "vector_score": 0.4045,
+            "rrf_score": null,
+            "rerank_score": null,
+            "vector_rank": 5,
+            "bm25_rank": null,
+            "rerank_rank": null
+          }
+        ]
+      },
+      "hybrid_rerank": {
+        "query": "What is the capital of France?",
+        "strategy": "hybrid-bm25-rerank",
+        "would_refuse": true,
+        "top_vector_score": 0.4275,
+        "top_rerank_score": 0.500014,
+        "latency_ms": {
+          "candidate_retrieval": 72.9,
+          "rerank": 6883.52,
+          "total": 6956.42
+        },
+        "results": [
+          {
+            "index": 1,
+            "chunk_id": "4ab1f15b-bd0d-4532-ab70-5c92d3bba9b0",
+            "source_path": "docs/fastapi/tutorial/cors.md",
+            "title": "CORS (Cross-Origin Resource Sharing)",
+            "heading_path": "CORS (Cross-Origin Resource Sharing) > More info",
+            "content": "For more info about CORS, check the [Mozilla CORS documentation](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS).\n\n/// note | Technical Details\n\nYou could also use `from starlette.middleware.cors import CORSMiddleware`.\n\n**FastAPI** provides several middlewares in `fastapi.middleware` just as a convenience for you, the developer. But most of the available middlewares come directly from Starlette.\n\n///",
+            "vector_score": 0.3966,
+            "rrf_score": 0.014286,
+            "rerank_score": 0.500014,
+            "vector_rank": 10,
+            "bm25_rank": null,
+            "rerank_rank": 1
+          },
+          {
+            "index": 2,
+            "chunk_id": "6af7334a-8886-4d83-a959-4a02f5bfb0f3",
+            "source_path": "docs/fastapi/tutorial/cors.md",
+            "title": "CORS (Cross-Origin Resource Sharing)",
+            "heading_path": "CORS (Cross-Origin Resource Sharing) > Origin",
+            "content": "[CORS or \"Cross-Origin Resource Sharing\"](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) refers to the situations when a frontend running in a browser has JavaScript code that communicates with a backend, and the backend is in a different \"origin\" than the frontend.\n\nAn origin is the combination of protocol (`http`, `https`), domain (`myapp.com`, `localhost`, `localhost.tiangolo.com`), and port (`80`, `443`, `8080`).\n\nSo, all these are different origins:\n\n* `http://localhost`\n* `https://localhost`\n* `http://localhost:8080`\n\nEven if they are all in `localhost`, they use different protocols or ports, so, they are different \"origins\".",
+            "vector_score": 0.4206,
+            "rrf_score": 0.016129,
+            "rerank_score": 0.500013,
+            "vector_rank": 2,
+            "bm25_rank": null,
+            "rerank_rank": 2
+          },
+          {
+            "index": 3,
+            "chunk_id": "58757918-1f38-4d23-bb21-997dccd1e697",
+            "source_path": "docs/fastapi/advanced/advanced-dependencies.md",
+            "title": "Advanced Dependencies",
+            "heading_path": "Advanced Dependencies > Parameterized dependencies",
+            "content": "All the dependencies we have seen are a fixed function or class.\n\nBut there could be cases where you want to be able to set parameters on the dependency, without having to declare many different functions or classes.\n\nLet's imagine that we want to have a dependency that checks if the query parameter `q` contains some fixed content.\n\nBut we want to be able to parameterize that fixed content.",
+            "vector_score": 0.3964,
+            "rrf_score": 0.014085,
+            "rerank_score": 0.500009,
+            "vector_rank": 11,
+            "bm25_rank": null,
+            "rerank_rank": 3
+          },
+          {
+            "index": 4,
+            "chunk_id": "d15cdbca-f797-452f-96c6-3a2e4e9a9cae",
+            "source_path": "docs/fastapi/deployment/docker.md",
+            "title": "FastAPI in Containers - Docker",
+            "heading_path": "FastAPI in Containers - Docker > What is a Container",
+            "content": "Containers (mainly Linux containers) are a very **lightweight** way to package applications including all their dependencies and necessary files while keeping them isolated from other containers (other applications or components) in the same system.\n\nLinux containers run using the same Linux kernel of the host (machine, virtual machine, cloud server, etc). This just means that they are very lightweight (compared to full virtual machines emulating an entire operating system).\n\nThis way, containers consume **little resources**, an amount comparable to running the processes directly (a virtual machine would consume much more).\n\nContainers also have their own **isolated** running processes (commonly just one process), file system, and network, simplifying deployment, security, development, etc.",
+            "vector_score": 0.3934,
+            "rrf_score": 0.012821,
+            "rerank_score": 0.500009,
+            "vector_rank": 18,
+            "bm25_rank": null,
+            "rerank_rank": 4
+          },
+          {
+            "index": 5,
+            "chunk_id": "a4a9768e-e1fd-459e-8577-57d726d27538",
+            "source_path": "docs/fastapi/alternatives.md",
+            "title": "Alternatives, Inspiration and Comparisons",
+            "heading_path": "Alternatives, Inspiration and Comparisons > Used by **FastAPI** > [Starlette](https://starlette.dev/)",
+            "content": "///\n\n/// tip | **FastAPI** uses it to\n\nHandle all the core web parts. Adding features on top.\n\nThe class `FastAPI` itself inherits directly from the class `Starlette`.\n\nSo, anything that you can do with Starlette, you can do it directly with **FastAPI**, as it is basically Starlette on steroids.\n\n///",
+            "vector_score": 0.395,
+            "rrf_score": 0.013333,
+            "rerank_score": 0.500009,
+            "vector_rank": 15,
+            "bm25_rank": null,
+            "rerank_rank": 5
+          }
+        ]
+      },
+      "total_latency_ms": 7042.69
+    }
+  }
+}

@@ -9,12 +9,31 @@ try {
 }
 
 /*
- * Tiny hash router: "#/project/<slug>" shows a case-study page, anything else shows the home page.
+ * Tiny hash router:
+ *   "#/project/<slug>"      -> case-study page
+ *   "#/lab"                 -> Systems Lab landing page
+ *   "#/lab/<experiment>"    -> Systems Lab experiment (e.g. rag-playground)
+ *   anything else           -> home page
  * (No router library needed.)
  */
 export const getProjectSlug = () => {
   const m = window.location.hash.match(/^#\/project\/([\w-]+)/);
   return m ? m[1] : null;
+};
+
+export const getLabExperiment = () => {
+  const h = window.location.hash;
+  if (h === '#/lab' || h === '#/lab/') return 'index';
+  const m = h.match(/^#\/lab\/([\w-]+)/);
+  return m ? m[1] : null;
+};
+
+export const getRoute = () => {
+  const slug = getProjectSlug();
+  if (slug) return { view: 'project', slug, experiment: null };
+  const experiment = getLabExperiment();
+  if (experiment) return { view: 'lab', slug: null, experiment };
+  return { view: 'home', slug: null, experiment: null };
 };
 
 // the card image the user clicked, so the page transition can morph it into the case-study cover
@@ -29,6 +48,14 @@ export function openProject(slug, fromElement = null) {
   window.__homeY = window.scrollY; // so "back" returns to the same spot
   sharedElement = fromElement;
   window.location.hash = '#/project/' + slug;
+}
+
+export function openLab(experiment = '') {
+  if (!getProjectSlug() && !getLabExperiment()) {
+    window.__homeY = window.scrollY;
+  }
+  sharedElement = null;
+  window.location.hash = experiment && experiment !== 'index' ? '#/lab/' + experiment : '#/lab';
 }
 
 // leave a project page; optionally scroll to a home-page section afterwards
