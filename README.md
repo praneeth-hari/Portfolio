@@ -56,6 +56,14 @@ Each section is its own component in `src/components/`. Placeholders look like `
 
 `npm run build`, then upload `dist/` to Vercel, Netlify or GitHub Pages (the build uses relative paths).
 
+## Chatbot (local development only)
+
+The repository contains a keyword-search (BM25) chatbot that answers from the portfolio's own text using the Anthropic API. It is **not part of the live site**:
+
+- `src/App.jsx` renders `<ChatBot />` only when `import.meta.env.DEV` is true, so production builds do not include it.
+- The endpoint lives in `dev-api/chat.js`, which `npm run dev` serves at `/api/chat` (see `vite.config.js`). It is not deployed to Vercel and returns 404 there.
+- To try it locally, set `ANTHROPIC_API_KEY` in your environment before `npm run dev`. Calls use your own key and are billed to you.
+
 ## Loading screen
 
 The preloader plays once per browser session (`sessionStorage` key `hp-preloader-seen`, see `src/App.jsx`). Reloads, return visits in the same tab and users with reduced motion go straight to the hero. To see it again, open the site in a new tab or private window, or clear that key in DevTools.
