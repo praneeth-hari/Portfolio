@@ -17,8 +17,19 @@ export const LAB_EXPERIMENTS = [
     featured: true
   },
   {
-    id: 'rag-playground',
+    id: 'statement-iq',
     number: '02',
+    title: 'Statement IQ',
+    subtitle: 'Bank statement intelligence: OCR, balance-chain reconciliation and per-field confidence',
+    summary:
+      'Open a phone-photo scan of a synthetic bank statement and see every field the pipeline read, which ones it sent to a human, and how that compares with the answer key, misses included.',
+    repoUrl: 'https://github.com/praneeth-hari/Bank-Statement-Intelligence',
+    tags: ['RapidOCR', 'Reconciliation', 'Confidence scoring', 'Human review'],
+    badge: 'Recorded Pipeline Run'
+  },
+  {
+    id: 'rag-playground',
+    number: '03',
     title: 'RAG Playground',
     subtitle: 'Dense Vector Search vs. Hybrid BM25 + RRF + Cross-Encoder Reranking',
     summary:
@@ -104,4 +115,43 @@ export const SAMPLE_QUESTIONS = [
     query: 'What is the capital of France?',
     note: 'Triggers MIN_SCORE < 0.60 refusal gate'
   }
+];
+
+/* Statement IQ experiment */
+export const STATEMENT_LAYOUTS = {
+  modern_zebra: 'Zebra rows',
+  drcr_single_amount: 'Single amount column (Dr/Cr)',
+  classic_grid: 'Classic grid',
+  wrapped_two_date: 'Two dates, wrapped text'
+};
+
+export const STATEMENT_FIELDS = {
+  date: 'Date',
+  value_date: 'Value date',
+  description: 'Description',
+  ref: 'Reference',
+  debit: 'Debit',
+  credit: 'Credit',
+  balance: 'Balance',
+  bank_name: 'Bank name',
+  account_holder: 'Account holder',
+  account_number: 'Account number',
+  ifsc: 'IFSC',
+  branch: 'Branch',
+  period_start: 'Period start',
+  period_end: 'Period end',
+  opening_balance: 'Opening balance',
+  closing_balance: 'Closing balance',
+  currency: 'Currency'
+};
+
+/* Dates and money: the fields a wrong value costs most in. */
+export const STATEMENT_FINANCIAL = [
+  'date',
+  'value_date',
+  'debit',
+  'credit',
+  'balance',
+  'opening_balance',
+  'closing_balance'
 ];

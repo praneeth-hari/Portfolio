@@ -23,6 +23,9 @@ export default [
       ...reactHooks.configs.recommended.rules,
       ...jsxA11y.flatConfigs.recommended.rules,
       'react/prop-types': 'off',
+      // a scrollable region (wide table, code block) must be focusable so keyboard users can scroll it;
+      // give it role="region" and an aria-label
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { tags: [], roles: ['tabpanel', 'region'] }],
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_|^[A-Z]|^motion$' }]
     }
   }
