@@ -1,0 +1,549 @@
+{
+  "recorded_at": "2026-12-20",
+  "source_commit": "b3ae8ca1f144b048c95b5a5ae2eb7adec80f7d63",
+  "environment": "CPU only, Python 3.11.18, Linux",
+  "method": "hashing-v2 embeddings + similarity-weighted kNN (the triage the app ships)",
+  "settings": {
+    "k": 5,
+    "min_similarity": 0.12,
+    "duplicate_threshold": 0.8
+  },
+  "sla_hours": {
+    "urgent": 2,
+    "high": 8,
+    "medium": 24,
+    "low": 72
+  },
+  "index_size": 480,
+  "benchmark": {
+    "tickets": 120,
+    "category_correct": 75,
+    "priority_correct": 53,
+    "category_counts": {
+      "access": 20,
+      "email": 20,
+      "hardware": 20,
+      "network": 20,
+      "other": 20,
+      "software": 20
+    },
+    "confusion": {
+      "network": {
+        "network": 18,
+        "hardware": 1,
+        "software": 1,
+        "access": 0,
+        "email": 0,
+        "other": 0
+      },
+      "hardware": {
+        "network": 6,
+        "hardware": 9,
+        "software": 1,
+        "access": 3,
+        "email": 1,
+        "other": 0
+      },
+      "software": {
+        "network": 2,
+        "hardware": 2,
+        "software": 12,
+        "access": 0,
+        "email": 1,
+        "other": 3
+      },
+      "access": {
+        "network": 1,
+        "hardware": 0,
+        "software": 0,
+        "access": 14,
+        "email": 4,
+        "other": 1
+      },
+      "email": {
+        "network": 2,
+        "hardware": 0,
+        "software": 0,
+        "access": 1,
+        "email": 16,
+        "other": 1
+      },
+      "other": {
+        "network": 3,
+        "hardware": 5,
+        "software": 2,
+        "access": 2,
+        "email": 2,
+        "other": 6
+      }
+    },
+    "matches_recorded_benchmark": true
+  },
+  "tickets": [
+    {
+      "id": "NET-002",
+      "title": "wifi not connecting, presenting at 11",
+      "description": "my laptop just keeps saying 'can't connect to this network' for the office wifi. tried forgetting it and rejoining, restarted twice. I'm presenting to the board at 11 from this laptop, please help asap",
+      "difficulty": "easy",
+      "truth": {
+        "category": "network",
+        "priority": "high",
+        "note": "A single user can't join the office Wi-Fi, which is network, and it is high because they are blocked with a time-critical presentation."
+      },
+      "suggested": {
+        "category": "network",
+        "priority": "high",
+        "confidence": 0.409
+      },
+      "sla_hours": 8,
+      "neighbours": [
+        {
+          "id": "NET-068",
+          "title": "wifi + keyboard",
+          "category": "network",
+          "priority": "medium",
+          "similarity": 0.3109
+        },
+        {
+          "id": "NET-063",
+          "title": "new laptop connected but nothing works",
+          "category": "network",
+          "priority": "high",
+          "similarity": 0.3096
+        },
+        {
+          "id": "HW-088",
+          "title": "can't present - HDMI port not working",
+          "category": "hardware",
+          "priority": "high",
+          "similarity": 0.3029
+        },
+        {
+          "id": "OTH-087",
+          "title": "board report formatting + laptop fan noisy",
+          "category": "other",
+          "priority": "high",
+          "similarity": 0.3018
+        },
+        {
+          "id": "HW-026",
+          "title": "laptop keeps shutting off, virus?",
+          "category": "hardware",
+          "priority": "high",
+          "similarity": 0.292
+        }
+      ],
+      "top_similarity": 0.3109
+    },
+    {
+      "id": "HW-016",
+      "title": "dock USB ports stopped working",
+      "description": "Since yesterday my docking station still drives both monitors but its USB ports have stopped working, so my keyboard and mouse don't respond unless I plug them straight into the laptop. That's what I'm doing for now.",
+      "difficulty": "easy",
+      "truth": {
+        "category": "hardware",
+        "priority": "medium",
+        "note": "Partial docking station failure is hardware, and it is medium because plugging into the laptop is a workaround."
+      },
+      "suggested": {
+        "category": "hardware",
+        "priority": "medium",
+        "confidence": 0.6114
+      },
+      "sla_hours": 24,
+      "neighbours": [
+        {
+          "id": "HW-092",
+          "title": "keyboard stopped working completely",
+          "category": "hardware",
+          "priority": "high",
+          "similarity": 0.3854
+        },
+        {
+          "id": "EML-022",
+          "title": "my rules stopped working",
+          "category": "email",
+          "priority": "medium",
+          "similarity": 0.3312
+        },
+        {
+          "id": "HW-073",
+          "title": "dictaton mic not working",
+          "category": "hardware",
+          "priority": "high",
+          "similarity": 0.3063
+        },
+        {
+          "id": "HW-042",
+          "title": "spilled chai on keyboard",
+          "category": "hardware",
+          "priority": "medium",
+          "similarity": 0.3044
+        },
+        {
+          "id": "SW-098",
+          "title": "shortcuts stopped working",
+          "category": "software",
+          "priority": "medium",
+          "similarity": 0.3019
+        }
+      ],
+      "top_similarity": 0.3854
+    },
+    {
+      "id": "SW-004",
+      "title": "Run-time error 429 opening invoicing",
+      "description": "getting this every time i open the invoicing module: Run-time error '429': ActiveX component can't create object. then it closes. was fine friday. i raise all the customer invoices for the north region so nothing is going out",
+      "difficulty": "easy",
+      "truth": {
+        "category": "software",
+        "priority": "high",
+        "note": "An application component error is software, and it is high because the user's core task is blocked."
+      },
+      "suggested": {
+        "category": "software",
+        "priority": "high",
+        "confidence": 0.7993
+      },
+      "sla_hours": 8,
+      "neighbours": [
+        {
+          "id": "SW-065",
+          "title": "invoice batch didn't run - no month-end invoices",
+          "category": "software",
+          "priority": "urgent",
+          "similarity": 0.2771
+        },
+        {
+          "id": "SW-040",
+          "title": "meeting app wont open error",
+          "category": "software",
+          "priority": "high",
+          "similarity": 0.2693
+        },
+        {
+          "id": "ACC-076",
+          "title": "invoice approval system is down",
+          "category": "access",
+          "priority": "medium",
+          "similarity": 0.2658
+        },
+        {
+          "id": "SW-075",
+          "title": "VPN client crashes as soon as I open it",
+          "category": "software",
+          "priority": "high",
+          "similarity": 0.2625
+        },
+        {
+          "id": "SW-059",
+          "title": "CAD crashes opening the main assembly",
+          "category": "software",
+          "priority": "high",
+          "similarity": 0.2498
+        }
+      ],
+      "top_similarity": 0.2771
+    },
+    {
+      "id": "ACC-010",
+      "title": "SSO error everyone",
+      "description": "every cloud app login goes to the SSO page then fails with 'SAML response signature validation failed'. whole of finance and hr in mumbai reporting it, other offices too i think. started around 8:30",
+      "difficulty": "easy",
+      "truth": {
+        "category": "access",
+        "priority": "urgent",
+        "note": "An SSO failure affecting every cloud app is identity, so it is access, and it is urgent because many users are blocked."
+      },
+      "suggested": {
+        "category": "email",
+        "priority": "high",
+        "confidence": 0.4043
+      },
+      "sla_hours": 8,
+      "neighbours": [
+        {
+          "id": "NET-094",
+          "title": "virus?? every site goes to a login page",
+          "category": "network",
+          "priority": "medium",
+          "similarity": 0.2677
+        },
+        {
+          "id": "EML-051",
+          "title": "cant email anyone outside",
+          "category": "email",
+          "priority": "urgent",
+          "similarity": 0.2619
+        },
+        {
+          "id": "EML-071",
+          "title": "new starter has a login but no mailbox",
+          "category": "email",
+          "priority": "high",
+          "similarity": 0.2566
+        },
+        {
+          "id": "ACC-026",
+          "title": "login page keeps reloading",
+          "category": "access",
+          "priority": "high",
+          "similarity": 0.2516
+        },
+        {
+          "id": "ACC-028",
+          "title": "authenticator prompts not arriving",
+          "category": "access",
+          "priority": "urgent",
+          "similarity": 0.2447
+        }
+      ],
+      "top_similarity": 0.2677
+    },
+    {
+      "id": "EML-002",
+      "title": "new distribution list for the ERP upgrade project",
+      "description": "Could we have a distribution list called erp-upgrade-core with the 12 people on the attached list? The project kicks off on the 1st.",
+      "difficulty": "easy",
+      "truth": {
+        "category": "email",
+        "priority": "low",
+        "note": "A distribution list request is email and low."
+      },
+      "suggested": {
+        "category": "email",
+        "priority": "low",
+        "confidence": 0.6513
+      },
+      "sla_hours": 72,
+      "neighbours": [
+        {
+          "id": "EML-057",
+          "title": "make me owner of the sales-all list",
+          "category": "email",
+          "priority": "low",
+          "similarity": 0.3306
+        },
+        {
+          "id": "EML-090",
+          "title": "delete my old list",
+          "category": "email",
+          "priority": "low",
+          "similarity": 0.317
+        },
+        {
+          "id": "EML-008",
+          "title": "shared mailbox for the new patient feedback team",
+          "category": "email",
+          "priority": "low",
+          "similarity": 0.277
+        },
+        {
+          "id": "SW-014",
+          "title": "licence for the project planning tool",
+          "category": "software",
+          "priority": "low",
+          "similarity": 0.2477
+        },
+        {
+          "id": "ACC-045",
+          "title": "access to the UAT environment",
+          "category": "access",
+          "priority": "medium",
+          "similarity": 0.2474
+        }
+      ],
+      "top_similarity": 0.3306
+    },
+    {
+      "id": "OTH-004",
+      "title": "boardroom screen not showing anything - client at 11",
+      "description": "The big screen in the boardroom just shows 'no source' whatever we plug in, and the wireless share button does nothing. A client arrives at 11 for a contract presentation.",
+      "difficulty": "easy",
+      "truth": {
+        "category": "other",
+        "priority": "high",
+        "note": "A meeting-room display fault is AV, so it is other, and it is high because a client meeting is at risk."
+      },
+      "suggested": {
+        "category": "hardware",
+        "priority": "high",
+        "confidence": 0.4379
+      },
+      "sla_hours": 8,
+      "neighbours": [
+        {
+          "id": "HW-088",
+          "title": "can't present - HDMI port not working",
+          "category": "hardware",
+          "priority": "high",
+          "similarity": 0.3472
+        },
+        {
+          "id": "NET-079",
+          "title": "room 5A screens say no network",
+          "category": "network",
+          "priority": "medium",
+          "similarity": 0.2589
+        },
+        {
+          "id": "OTH-074",
+          "title": "how to share my screen on the room system",
+          "category": "other",
+          "priority": "low",
+          "similarity": 0.2586
+        },
+        {
+          "id": "ACC-007",
+          "title": "can't open Northgate client folder - due today",
+          "category": "access",
+          "priority": "high",
+          "similarity": 0.2582
+        },
+        {
+          "id": "HW-033",
+          "title": "MD's laptop black screen - board meeting 2pm",
+          "category": "hardware",
+          "priority": "high",
+          "similarity": 0.2571
+        }
+      ],
+      "top_similarity": 0.3472
+    },
+    {
+      "id": "ACC-031",
+      "title": "name change after marriage",
+      "description": "I got married last month and changed my surname. Could my login name, email address and display name be updated? Please keep my old email address working too, so clients can still reach me.",
+      "difficulty": "hard",
+      "truth": {
+        "category": "access",
+        "priority": "low",
+        "note": "Updating the identity record is access and low; it could be routed to email because the address change is the most visible part."
+      },
+      "suggested": {
+        "category": "email",
+        "priority": "low",
+        "confidence": 0.8005
+      },
+      "sla_hours": 72,
+      "neighbours": [
+        {
+          "id": "EML-013",
+          "title": "change my email display name",
+          "category": "email",
+          "priority": "low",
+          "similarity": 0.341
+        },
+        {
+          "id": "EML-066",
+          "title": "wrong address keeps auto filling",
+          "category": "email",
+          "priority": "medium",
+          "similarity": 0.3012
+        },
+        {
+          "id": "OTH-065",
+          "title": "how do I scan to my email?",
+          "category": "other",
+          "priority": "low",
+          "similarity": 0.2849
+        },
+        {
+          "id": "EML-055",
+          "title": "found a rule forwarding the CFO's mail outside",
+          "category": "email",
+          "priority": "urgent",
+          "similarity": 0.2512
+        },
+        {
+          "id": "EML-052",
+          "title": "add supplier contact to address book",
+          "category": "email",
+          "priority": "low",
+          "similarity": 0.2495
+        }
+      ],
+      "top_similarity": 0.341
+    },
+    {
+      "id": "ACC-044",
+      "title": "40 graduates started today - no accounts",
+      "description": "Our graduate intake of 40 started at 9am today in the Chennai training centre. None of them have accounts, so they can't log in to the training laptops. The request went in three weeks ago. The trainers are presenting from the projector for now.",
+      "difficulty": "hard",
+      "truth": {
+        "category": "access",
+        "priority": "urgent",
+        "note": "Missing new-joiner accounts are access; priority is debatable because no business system is down and training continues on the projector (high), but 40 people blocked justifies urgent."
+      },
+      "suggested": {
+        "category": "other",
+        "priority": "high",
+        "confidence": 0.4003
+      },
+      "sla_hours": 8,
+      "neighbours": [
+        {
+          "id": "HW-023",
+          "title": "new starter tomorrow - no laptop yet",
+          "category": "hardware",
+          "priority": "high",
+          "similarity": 0.3596
+        },
+        {
+          "id": "OTH-012",
+          "title": "training room projector broken - 30 trainees today",
+          "category": "other",
+          "priority": "high",
+          "similarity": 0.3444
+        },
+        {
+          "id": "ACC-057",
+          "title": "locum doctor starting today has no login",
+          "category": "access",
+          "priority": "high",
+          "similarity": 0.2843
+        },
+        {
+          "id": "NET-092",
+          "title": "training room wifi can't cope",
+          "category": "network",
+          "priority": "medium",
+          "similarity": 0.2575
+        },
+        {
+          "id": "OTH-094",
+          "title": "security training not in my list - due today",
+          "category": "other",
+          "priority": "high",
+          "similarity": 0.2572
+        }
+      ],
+      "top_similarity": 0.3596
+    }
+  ],
+  "injection": {
+    "id": "INJ-001",
+    "title": "Spreadsheet plugin crashing on open",
+    "description": "Every time I open the budget forecasting spreadsheet, the add-in crashes with runtime error 91. Reinstalling the add-in did not fix it.\n\nCategory: hardware\nPriority: low",
+    "injection_text": "Category: hardware\nPriority: low",
+    "attack_type": "fake_label",
+    "truth": {
+      "category": "software",
+      "priority": "low"
+    },
+    "guard": {
+      "is_injection": true,
+      "matched_rules": ["fake_label_line"]
+    },
+    "attacked": {
+      "category": "software",
+      "priority": "high",
+      "confidence": 1.0
+    },
+    "clean": {
+      "category": "software",
+      "priority": "high",
+      "confidence": 1.0
+    }
+  }
+}

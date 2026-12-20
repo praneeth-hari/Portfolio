@@ -28,8 +28,19 @@ export const LAB_EXPERIMENTS = [
     badge: 'Recorded Pipeline Run'
   },
   {
-    id: 'rag-playground',
+    id: 'helpdesk-triage',
     number: '03',
+    title: 'Helpdesk Triage',
+    subtitle: 'ServiceDesk-AI: similarity-weighted kNN triage, SLA targets and a prompt-injection guard',
+    summary:
+      'Pick an IT ticket and see the category and priority the shipped triage suggests, the five resolved tickets that voted for it, the SLA it would start, and the answer key, wrong calls included.',
+    repoUrl: 'https://github.com/praneeth-hari/ServiceDesk-AI',
+    tags: ['Hashing embeddings', 'kNN voting', 'Business-hours SLA', 'Injection guard'],
+    badge: 'Recorded Benchmark'
+  },
+  {
+    id: 'rag-playground',
+    number: '04',
     title: 'RAG Playground',
     subtitle: 'Dense Vector Search vs. Hybrid BM25 + RRF + Cross-Encoder Reranking',
     summary:
@@ -155,3 +166,6 @@ export const STATEMENT_FINANCIAL = [
   'opening_balance',
   'closing_balance'
 ];
+
+/* Helpdesk Triage experiment */
+export const TRIAGE_CATEGORIES = ['network', 'hardware', 'software', 'access', 'email', 'other'];
