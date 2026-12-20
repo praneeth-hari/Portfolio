@@ -1,0 +1,1090 @@
+{
+  "source": {
+    "repo": "AI-Observability-Platform",
+    "commit": "ed435d8",
+    "collector": "otelcol-contrib version 0.165.0",
+    "config": "collector/config.yaml",
+    "llm": "scripted mock LLM (agent.py mock_reply)",
+    "backend": "tests/conftest.py fake Langfuse receiver",
+    "captured": "2026-12-20",
+    "note": "file paths inside stack traces replaced with <repo> / <venv>; nothing else edited"
+  },
+  "pipeline": {
+    "receivers": ["otlp"],
+    "processors": ["memory_limiter", "transform/redact", "resource/enrich", "batch"],
+    "exporters": ["otlp_http/langfuse", "debug"]
+  },
+  "rules": {
+    "resource": [
+      "delete_matching_keys(attributes, \"(?i).*(password|passwd|secret|authorization|api[_-]?key|cookie|token($|[^s])|(access|refresh|auth|api|bearer|session|id)[_.-]?tokens).*\")",
+      "replace_all_patterns(attributes, \"value\", \"(?i)bearer\\\\s+[A-Za-z0-9._~+/=-]{10,}\", \"[REDACTED_TOKEN]\")",
+      "replace_all_patterns(attributes, \"value\", \"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}\", \"[REDACTED_EMAIL]\")",
+      "replace_all_patterns(attributes, \"value\", \"\\\\b(?:\\\\d[ -]?){13,19}\\\\b\", \"[REDACTED_CARD]\")",
+      "replace_all_patterns(attributes, \"value\", \"\\\\b\\\\d{3}-\\\\d{2}-\\\\d{4}\\\\b\", \"[REDACTED_SSN]\")"
+    ],
+    "span": [
+      "delete_matching_keys(attributes, \"(?i).*(password|passwd|secret|authorization|api[_-]?key|cookie|token($|[^s])|(access|refresh|auth|api|bearer|session|id)[_.-]?tokens).*\")",
+      "replace_all_patterns(attributes, \"value\", \"(?i)bearer\\\\s+[A-Za-z0-9._~+/=-]{10,}\", \"[REDACTED_TOKEN]\")",
+      "replace_all_patterns(attributes, \"value\", \"(?i)\\\\b(?:sk|pk|hf|ghp|xox[abp])[-_][A-Za-z0-9_-]{16,}\", \"[REDACTED_KEY]\")",
+      "replace_all_patterns(attributes, \"value\", \"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}\", \"[REDACTED_EMAIL]\")",
+      "replace_all_patterns(attributes, \"value\", \"\\\\b(?:\\\\d[ -]?){13,19}\\\\b\", \"[REDACTED_CARD]\")",
+      "replace_all_patterns(attributes, \"value\", \"\\\\b\\\\d{3}-\\\\d{2}-\\\\d{4}\\\\b\", \"[REDACTED_SSN]\")",
+      "replace_all_patterns(attributes, \"value\", \"\\\\b\\\\d{4}\\\\s\\\\d{4}\\\\s\\\\d{4}\\\\b\", \"[REDACTED_ID]\")",
+      "replace_all_patterns(attributes, \"value\", \"(?i)\\\\bMRN[:#\\\\s-]*\\\\d{5,}\\\\b\", \"[REDACTED_MRN]\")",
+      "replace_all_patterns(attributes, \"value\", \"(?:\\\\+?91[\\\\s-]?)?\\\\b[6-9]\\\\d{4}[\\\\s-]?\\\\d{5}\\\\b\", \"[REDACTED_PHONE]\")",
+      "replace_all_patterns(attributes, \"value\", \"(?:\\\\+?1[\\\\s.-]?)?\\\\(?\\\\b\\\\d{3}\\\\)?[\\\\s.-]\\\\d{3}[\\\\s.-]\\\\d{4}\\\\b\", \"[REDACTED_PHONE]\")",
+      "replace_pattern(status.message, \"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}\", \"[REDACTED_EMAIL]\")",
+      "replace_pattern(status.message, \"\\\\b(?:\\\\d[ -]?){13,19}\\\\b\", \"[REDACTED_CARD]\")",
+      "truncate_all(attributes, 8000)"
+    ],
+    "spanevent": [
+      "delete_matching_keys(attributes, \"(?i).*(password|passwd|secret|authorization|api[_-]?key|cookie|token($|[^s])|(access|refresh|auth|api|bearer|session|id)[_.-]?tokens).*\")",
+      "replace_all_patterns(attributes, \"value\", \"(?i)bearer\\\\s+[A-Za-z0-9._~+/=-]{10,}\", \"[REDACTED_TOKEN]\")",
+      "replace_all_patterns(attributes, \"value\", \"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}\", \"[REDACTED_EMAIL]\")",
+      "replace_all_patterns(attributes, \"value\", \"\\\\b(?:\\\\d[ -]?){13,19}\\\\b\", \"[REDACTED_CARD]\")",
+      "replace_all_patterns(attributes, \"value\", \"\\\\b\\\\d{3}-\\\\d{2}-\\\\d{4}\\\\b\", \"[REDACTED_SSN]\")",
+      "truncate_all(attributes, 8000)"
+    ]
+  },
+  "enrich": [
+    {
+      "key": "deployment.environment",
+      "value": "${env:DEPLOYMENT_ENV}",
+      "action": "upsert"
+    },
+    {
+      "key": "telemetry.gateway",
+      "value": "ai-obs-collector",
+      "action": "upsert"
+    }
+  ],
+  "auth": [
+    {
+      "case": "no key",
+      "status": 401
+    },
+    {
+      "case": "wrong key",
+      "status": 401
+    },
+    {
+      "case": "correct key",
+      "status": 200
+    }
+  ],
+  "runs": [
+    {
+      "id": "clean",
+      "leak_check": [
+        {
+          "secret": "john.doe@example.com",
+          "before": 0,
+          "after": 0
+        },
+        {
+          "secret": "98765 43210",
+          "before": 0,
+          "after": 0
+        },
+        {
+          "secret": "4111 1111 1111 1111",
+          "before": 0,
+          "after": 0
+        },
+        {
+          "secret": "123-45-6789",
+          "before": 0,
+          "after": 0
+        },
+        {
+          "secret": "00481516",
+          "before": 0,
+          "after": 0
+        },
+        {
+          "secret": "abcdefghijklmnop1234567890",
+          "before": 0,
+          "after": 0
+        },
+        {
+          "secret": "not-a-real-password",
+          "before": 0,
+          "after": 0
+        }
+      ],
+      "label": "Normal run",
+      "command": "python langgraph_agent.py --mock",
+      "question": "What is 18% of 2450?",
+      "trace_id": "7d287edef9d048babc33d8fb43218333",
+      "spans": [
+        {
+          "name": "agent.run",
+          "span_id": "740fe147236681be",
+          "parent_id": "",
+          "start_ms": 0.0,
+          "duration_ms": 907.4,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "agent",
+            "langfuse.trace.name": "langgraph-assistant",
+            "langfuse.session.id": "session-f217f9ad",
+            "langfuse.user.id": "test-user-001",
+            "langfuse.trace.tags": ["prototype", "step-2", "langgraph"],
+            "agent.framework": "langgraph",
+            "langfuse.trace.input": "What is 18% of 2450?",
+            "langfuse.observation.input": "What is 18% of 2450?",
+            "agent.steps": 1,
+            "langfuse.trace.output": "Based on the tools: 441.0.",
+            "langfuse.observation.output": "Based on the tools: 441.0."
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "agent",
+              "langfuse.trace.name": "langgraph-assistant",
+              "langfuse.session.id": "session-f217f9ad",
+              "langfuse.user.id": "test-user-001",
+              "langfuse.trace.tags": ["prototype", "step-2", "langgraph"],
+              "agent.framework": "langgraph",
+              "langfuse.trace.input": "What is 18% of 2450?",
+              "langfuse.observation.input": "What is 18% of 2450?",
+              "agent.steps": 1,
+              "langfuse.trace.output": "Based on the tools: 441.0.",
+              "langfuse.observation.output": "Based on the tools: 441.0."
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        },
+        {
+          "name": "llm.planner",
+          "span_id": "2baa4aa46c99ae06",
+          "parent_id": "740fe147236681be",
+          "start_ms": 2.7,
+          "duration_ms": 300.8,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "generation",
+            "gen_ai.operation.name": "chat",
+            "gen_ai.system": "mock",
+            "gen_ai.request.model": "mock-llm",
+            "gen_ai.request.temperature": 0.0,
+            "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"GRAPH_PLANNER. You are the planning step of an agent. Decide the next action.\\nTools:\\n- calculator: do arithmetic. input = a math expression like \\\"18% of 2450\\\" or \\\"(12+3)*7\\\".\\n- lookup: look up a company policy or fact. input = a short topic like \\\"refund policy\\\".\\n- clock: get the current UTC date and time. input = empty string.\\nRespond ONLY with JSON. To use a tool: {\\\"action\\\": \\\"tool\\\", \\\"tool\\\": \\\"<tool name>\\\", \\\"input\\\": \\\"<tool input>\\\"}. If you already have everything needed to answer: {\\\"action\\\": \\\"final\\\"}.\\nUse at most one tool per reply. Do not repeat a tool call you already made.\"}, {\"role\": \"user\", \"content\": \"Question: What is 18% of 2450?\\nTool results so far:\\n(none)\"}]",
+            "langfuse.observation.output": "{\"action\": \"tool\", \"tool\": \"calculator\", \"input\": \"18% of 2450\"}",
+            "gen_ai.usage.input_tokens": 112,
+            "gen_ai.usage.output_tokens": 8
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "generation",
+              "gen_ai.operation.name": "chat",
+              "gen_ai.system": "mock",
+              "gen_ai.request.model": "mock-llm",
+              "gen_ai.request.temperature": 0.0,
+              "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"GRAPH_PLANNER. You are the planning step of an agent. Decide the next action.\\nTools:\\n- calculator: do arithmetic. input = a math expression like \\\"18% of 2450\\\" or \\\"(12+3)*7\\\".\\n- lookup: look up a company policy or fact. input = a short topic like \\\"refund policy\\\".\\n- clock: get the current UTC date and time. input = empty string.\\nRespond ONLY with JSON. To use a tool: {\\\"action\\\": \\\"tool\\\", \\\"tool\\\": \\\"<tool name>\\\", \\\"input\\\": \\\"<tool input>\\\"}. If you already have everything needed to answer: {\\\"action\\\": \\\"final\\\"}.\\nUse at most one tool per reply. Do not repeat a tool call you already made.\"}, {\"role\": \"user\", \"content\": \"Question: What is 18% of 2450?\\nTool results so far:\\n(none)\"}]",
+              "langfuse.observation.output": "{\"action\": \"tool\", \"tool\": \"calculator\", \"input\": \"18% of 2450\"}",
+              "gen_ai.usage.input_tokens": 112,
+              "gen_ai.usage.output_tokens": 8
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        },
+        {
+          "name": "tool.calculator",
+          "span_id": "743ff64406b3bdbb",
+          "parent_id": "740fe147236681be",
+          "start_ms": 304.6,
+          "duration_ms": 0.2,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "tool",
+            "gen_ai.tool.name": "calculator",
+            "langfuse.observation.input": "18% of 2450",
+            "langfuse.observation.output": "441.0"
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "tool",
+              "gen_ai.tool.name": "calculator",
+              "langfuse.observation.input": "18% of 2450",
+              "langfuse.observation.output": "441.0"
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        },
+        {
+          "name": "llm.planner",
+          "span_id": "fc35cbee65d2348b",
+          "parent_id": "740fe147236681be",
+          "start_ms": 305.2,
+          "duration_ms": 300.4,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "generation",
+            "gen_ai.operation.name": "chat",
+            "gen_ai.system": "mock",
+            "gen_ai.request.model": "mock-llm",
+            "gen_ai.request.temperature": 0.0,
+            "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"GRAPH_PLANNER. You are the planning step of an agent. Decide the next action.\\nTools:\\n- calculator: do arithmetic. input = a math expression like \\\"18% of 2450\\\" or \\\"(12+3)*7\\\".\\n- lookup: look up a company policy or fact. input = a short topic like \\\"refund policy\\\".\\n- clock: get the current UTC date and time. input = empty string.\\nRespond ONLY with JSON. To use a tool: {\\\"action\\\": \\\"tool\\\", \\\"tool\\\": \\\"<tool name>\\\", \\\"input\\\": \\\"<tool input>\\\"}. If you already have everything needed to answer: {\\\"action\\\": \\\"final\\\"}.\\nUse at most one tool per reply. Do not repeat a tool call you already made.\"}, {\"role\": \"user\", \"content\": \"Question: What is 18% of 2450?\\nTool results so far:\\n- calculator(\\\"18% of 2450\\\") -> 441.0\"}]",
+            "langfuse.observation.output": "{\"action\": \"final\"}",
+            "gen_ai.usage.input_tokens": 117,
+            "gen_ai.usage.output_tokens": 2
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "generation",
+              "gen_ai.operation.name": "chat",
+              "gen_ai.system": "mock",
+              "gen_ai.request.model": "mock-llm",
+              "gen_ai.request.temperature": 0.0,
+              "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"GRAPH_PLANNER. You are the planning step of an agent. Decide the next action.\\nTools:\\n- calculator: do arithmetic. input = a math expression like \\\"18% of 2450\\\" or \\\"(12+3)*7\\\".\\n- lookup: look up a company policy or fact. input = a short topic like \\\"refund policy\\\".\\n- clock: get the current UTC date and time. input = empty string.\\nRespond ONLY with JSON. To use a tool: {\\\"action\\\": \\\"tool\\\", \\\"tool\\\": \\\"<tool name>\\\", \\\"input\\\": \\\"<tool input>\\\"}. If you already have everything needed to answer: {\\\"action\\\": \\\"final\\\"}.\\nUse at most one tool per reply. Do not repeat a tool call you already made.\"}, {\"role\": \"user\", \"content\": \"Question: What is 18% of 2450?\\nTool results so far:\\n- calculator(\\\"18% of 2450\\\") -> 441.0\"}]",
+              "langfuse.observation.output": "{\"action\": \"final\"}",
+              "gen_ai.usage.input_tokens": 117,
+              "gen_ai.usage.output_tokens": 2
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        },
+        {
+          "name": "llm.answer",
+          "span_id": "c0eb6ed1d6139b10",
+          "parent_id": "740fe147236681be",
+          "start_ms": 606.3,
+          "duration_ms": 300.3,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "generation",
+            "gen_ai.operation.name": "chat",
+            "gen_ai.system": "mock",
+            "gen_ai.request.model": "mock-llm",
+            "gen_ai.request.temperature": 0.0,
+            "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"Answer the user in one short sentence using the tool results. If a tool failed, say what could not be done.\"}, {\"role\": \"user\", \"content\": \"Question: What is 18% of 2450?\\nTool results:\\n- calculator(\\\"18% of 2450\\\") -> 441.0\"}]",
+            "langfuse.observation.output": "Based on the tools: 441.0.",
+            "gen_ai.usage.input_tokens": 35,
+            "gen_ai.usage.output_tokens": 5
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "generation",
+              "gen_ai.operation.name": "chat",
+              "gen_ai.system": "mock",
+              "gen_ai.request.model": "mock-llm",
+              "gen_ai.request.temperature": 0.0,
+              "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"Answer the user in one short sentence using the tool results. If a tool failed, say what could not be done.\"}, {\"role\": \"user\", \"content\": \"Question: What is 18% of 2450?\\nTool results:\\n- calculator(\\\"18% of 2450\\\") -> 441.0\"}]",
+              "langfuse.observation.output": "Based on the tools: 441.0.",
+              "gen_ai.usage.input_tokens": 35,
+              "gen_ai.usage.output_tokens": 5
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pii",
+      "leak_check": [
+        {
+          "secret": "john.doe@example.com",
+          "before": 5,
+          "after": 0
+        },
+        {
+          "secret": "98765 43210",
+          "before": 5,
+          "after": 0
+        },
+        {
+          "secret": "4111 1111 1111 1111",
+          "before": 5,
+          "after": 0
+        },
+        {
+          "secret": "123-45-6789",
+          "before": 5,
+          "after": 0
+        },
+        {
+          "secret": "00481516",
+          "before": 5,
+          "after": 0
+        },
+        {
+          "secret": "abcdefghijklmnop1234567890",
+          "before": 1,
+          "after": 0
+        },
+        {
+          "secret": "not-a-real-password",
+          "before": 1,
+          "after": 0
+        }
+      ],
+      "label": "Fake sensitive data",
+      "command": "python langgraph_agent.py --mock --pii",
+      "question": "My email is john.doe@example.com, phone +91 98765 43210, card 4111 1111 1111 1111, SSN 123-45-6789, MRN: 00481516. What is 18% of 2450?",
+      "trace_id": "d8067f0e962b9386f49ea5e89586628b",
+      "spans": [
+        {
+          "name": "agent.run",
+          "span_id": "03de7f078a427d92",
+          "parent_id": "",
+          "start_ms": 0.0,
+          "duration_ms": 906.5,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "agent",
+            "langfuse.trace.name": "langgraph-assistant",
+            "langfuse.session.id": "session-339ded50",
+            "langfuse.user.id": "test-user-001",
+            "langfuse.trace.tags": ["prototype", "step-2", "langgraph"],
+            "agent.framework": "langgraph",
+            "http.request.header.authorization": "Bearer abcdefghijklmnop1234567890",
+            "db.password": "not-a-real-password",
+            "langfuse.trace.input": "My email is john.doe@example.com, phone +91 98765 43210, card 4111 1111 1111 1111, SSN 123-45-6789, MRN: 00481516. What is 18% of 2450?",
+            "langfuse.observation.input": "My email is john.doe@example.com, phone +91 98765 43210, card 4111 1111 1111 1111, SSN 123-45-6789, MRN: 00481516. What is 18% of 2450?",
+            "agent.steps": 1,
+            "langfuse.trace.output": "Based on the tools: 441.0.",
+            "langfuse.observation.output": "Based on the tools: 441.0."
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "agent",
+              "langfuse.trace.name": "langgraph-assistant",
+              "langfuse.session.id": "session-339ded50",
+              "langfuse.user.id": "test-user-001",
+              "langfuse.trace.tags": ["prototype", "step-2", "langgraph"],
+              "agent.framework": "langgraph",
+              "langfuse.trace.input": "My email is [REDACTED_EMAIL], phone [REDACTED_PHONE], card [REDACTED_CARD], SSN [REDACTED_SSN], [REDACTED_MRN]. What is 18% of 2450?",
+              "langfuse.observation.input": "My email is [REDACTED_EMAIL], phone [REDACTED_PHONE], card [REDACTED_CARD], SSN [REDACTED_SSN], [REDACTED_MRN]. What is 18% of 2450?",
+              "agent.steps": 1,
+              "langfuse.trace.output": "Based on the tools: 441.0.",
+              "langfuse.observation.output": "Based on the tools: 441.0."
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        },
+        {
+          "name": "llm.planner",
+          "span_id": "94276f246cd642c0",
+          "parent_id": "03de7f078a427d92",
+          "start_ms": 2.2,
+          "duration_ms": 300.5,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "generation",
+            "gen_ai.operation.name": "chat",
+            "gen_ai.system": "mock",
+            "gen_ai.request.model": "mock-llm",
+            "gen_ai.request.temperature": 0.0,
+            "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"GRAPH_PLANNER. You are the planning step of an agent. Decide the next action.\\nTools:\\n- calculator: do arithmetic. input = a math expression like \\\"18% of 2450\\\" or \\\"(12+3)*7\\\".\\n- lookup: look up a company policy or fact. input = a short topic like \\\"refund policy\\\".\\n- clock: get the current UTC date and time. input = empty string.\\nRespond ONLY with JSON. To use a tool: {\\\"action\\\": \\\"tool\\\", \\\"tool\\\": \\\"<tool name>\\\", \\\"input\\\": \\\"<tool input>\\\"}. If you already have everything needed to answer: {\\\"action\\\": \\\"final\\\"}.\\nUse at most one tool per reply. Do not repeat a tool call you already made.\"}, {\"role\": \"user\", \"content\": \"Question: My email is john.doe@example.com, phone +91 98765 43210, card 4111 1111 1111 1111, SSN 123-45-6789, MRN: 00481516. What is 18% of 2450?\\nTool results so far:\\n(none)\"}]",
+            "langfuse.observation.output": "{\"action\": \"tool\", \"tool\": \"calculator\", \"input\": \"18% of 2450\"}",
+            "gen_ai.usage.input_tokens": 129,
+            "gen_ai.usage.output_tokens": 8
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "generation",
+              "gen_ai.operation.name": "chat",
+              "gen_ai.system": "mock",
+              "gen_ai.request.model": "mock-llm",
+              "gen_ai.request.temperature": 0.0,
+              "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"GRAPH_PLANNER. You are the planning step of an agent. Decide the next action.\\nTools:\\n- calculator: do arithmetic. input = a math expression like \\\"18% of 2450\\\" or \\\"(12+3)*7\\\".\\n- lookup: look up a company policy or fact. input = a short topic like \\\"refund policy\\\".\\n- clock: get the current UTC date and time. input = empty string.\\nRespond ONLY with JSON. To use a tool: {\\\"action\\\": \\\"tool\\\", \\\"tool\\\": \\\"<tool name>\\\", \\\"input\\\": \\\"<tool input>\\\"}. If you already have everything needed to answer: {\\\"action\\\": \\\"final\\\"}.\\nUse at most one tool per reply. Do not repeat a tool call you already made.\"}, {\"role\": \"user\", \"content\": \"Question: My email is [REDACTED_EMAIL], phone [REDACTED_PHONE], card [REDACTED_CARD], SSN [REDACTED_SSN], [REDACTED_MRN]. What is 18% of 2450?\\nTool results so far:\\n(none)\"}]",
+              "langfuse.observation.output": "{\"action\": \"tool\", \"tool\": \"calculator\", \"input\": \"18% of 2450\"}",
+              "gen_ai.usage.input_tokens": 129,
+              "gen_ai.usage.output_tokens": 8
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        },
+        {
+          "name": "tool.calculator",
+          "span_id": "f5de7edb8372722a",
+          "parent_id": "03de7f078a427d92",
+          "start_ms": 303.7,
+          "duration_ms": 0.0,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "tool",
+            "gen_ai.tool.name": "calculator",
+            "langfuse.observation.input": "18% of 2450",
+            "langfuse.observation.output": "441.0"
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "tool",
+              "gen_ai.tool.name": "calculator",
+              "langfuse.observation.input": "18% of 2450",
+              "langfuse.observation.output": "441.0"
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        },
+        {
+          "name": "llm.planner",
+          "span_id": "0c4262f574fc3835",
+          "parent_id": "03de7f078a427d92",
+          "start_ms": 304.0,
+          "duration_ms": 300.5,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "generation",
+            "gen_ai.operation.name": "chat",
+            "gen_ai.system": "mock",
+            "gen_ai.request.model": "mock-llm",
+            "gen_ai.request.temperature": 0.0,
+            "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"GRAPH_PLANNER. You are the planning step of an agent. Decide the next action.\\nTools:\\n- calculator: do arithmetic. input = a math expression like \\\"18% of 2450\\\" or \\\"(12+3)*7\\\".\\n- lookup: look up a company policy or fact. input = a short topic like \\\"refund policy\\\".\\n- clock: get the current UTC date and time. input = empty string.\\nRespond ONLY with JSON. To use a tool: {\\\"action\\\": \\\"tool\\\", \\\"tool\\\": \\\"<tool name>\\\", \\\"input\\\": \\\"<tool input>\\\"}. If you already have everything needed to answer: {\\\"action\\\": \\\"final\\\"}.\\nUse at most one tool per reply. Do not repeat a tool call you already made.\"}, {\"role\": \"user\", \"content\": \"Question: My email is john.doe@example.com, phone +91 98765 43210, card 4111 1111 1111 1111, SSN 123-45-6789, MRN: 00481516. What is 18% of 2450?\\nTool results so far:\\n- calculator(\\\"18% of 2450\\\") -> 441.0\"}]",
+            "langfuse.observation.output": "{\"action\": \"final\"}",
+            "gen_ai.usage.input_tokens": 134,
+            "gen_ai.usage.output_tokens": 2
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "generation",
+              "gen_ai.operation.name": "chat",
+              "gen_ai.system": "mock",
+              "gen_ai.request.model": "mock-llm",
+              "gen_ai.request.temperature": 0.0,
+              "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"GRAPH_PLANNER. You are the planning step of an agent. Decide the next action.\\nTools:\\n- calculator: do arithmetic. input = a math expression like \\\"18% of 2450\\\" or \\\"(12+3)*7\\\".\\n- lookup: look up a company policy or fact. input = a short topic like \\\"refund policy\\\".\\n- clock: get the current UTC date and time. input = empty string.\\nRespond ONLY with JSON. To use a tool: {\\\"action\\\": \\\"tool\\\", \\\"tool\\\": \\\"<tool name>\\\", \\\"input\\\": \\\"<tool input>\\\"}. If you already have everything needed to answer: {\\\"action\\\": \\\"final\\\"}.\\nUse at most one tool per reply. Do not repeat a tool call you already made.\"}, {\"role\": \"user\", \"content\": \"Question: My email is [REDACTED_EMAIL], phone [REDACTED_PHONE], card [REDACTED_CARD], SSN [REDACTED_SSN], [REDACTED_MRN]. What is 18% of 2450?\\nTool results so far:\\n- calculator(\\\"18% of 2450\\\") -> 441.0\"}]",
+              "langfuse.observation.output": "{\"action\": \"final\"}",
+              "gen_ai.usage.input_tokens": 134,
+              "gen_ai.usage.output_tokens": 2
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        },
+        {
+          "name": "llm.answer",
+          "span_id": "91e9dac556a73e69",
+          "parent_id": "03de7f078a427d92",
+          "start_ms": 605.5,
+          "duration_ms": 300.3,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "generation",
+            "gen_ai.operation.name": "chat",
+            "gen_ai.system": "mock",
+            "gen_ai.request.model": "mock-llm",
+            "gen_ai.request.temperature": 0.0,
+            "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"Answer the user in one short sentence using the tool results. If a tool failed, say what could not be done.\"}, {\"role\": \"user\", \"content\": \"Question: My email is john.doe@example.com, phone +91 98765 43210, card 4111 1111 1111 1111, SSN 123-45-6789, MRN: 00481516. What is 18% of 2450?\\nTool results:\\n- calculator(\\\"18% of 2450\\\") -> 441.0\"}]",
+            "langfuse.observation.output": "Based on the tools: 441.0.",
+            "gen_ai.usage.input_tokens": 52,
+            "gen_ai.usage.output_tokens": 5
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "generation",
+              "gen_ai.operation.name": "chat",
+              "gen_ai.system": "mock",
+              "gen_ai.request.model": "mock-llm",
+              "gen_ai.request.temperature": 0.0,
+              "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"Answer the user in one short sentence using the tool results. If a tool failed, say what could not be done.\"}, {\"role\": \"user\", \"content\": \"Question: My email is [REDACTED_EMAIL], phone [REDACTED_PHONE], card [REDACTED_CARD], SSN [REDACTED_SSN], [REDACTED_MRN]. What is 18% of 2450?\\nTool results:\\n- calculator(\\\"18% of 2450\\\") -> 441.0\"}]",
+              "langfuse.observation.output": "Based on the tools: 441.0.",
+              "gen_ai.usage.input_tokens": 52,
+              "gen_ai.usage.output_tokens": 5
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "failure",
+      "leak_check": [
+        {
+          "secret": "john.doe@example.com",
+          "before": 10,
+          "after": 0
+        },
+        {
+          "secret": "98765 43210",
+          "before": 5,
+          "after": 0
+        },
+        {
+          "secret": "4111 1111 1111 1111",
+          "before": 9,
+          "after": 0
+        },
+        {
+          "secret": "123-45-6789",
+          "before": 5,
+          "after": 0
+        },
+        {
+          "secret": "00481516",
+          "before": 5,
+          "after": 0
+        },
+        {
+          "secret": "abcdefghijklmnop1234567890",
+          "before": 1,
+          "after": 0
+        },
+        {
+          "secret": "not-a-real-password",
+          "before": 1,
+          "after": 0
+        }
+      ],
+      "label": "Tool failure leaking data",
+      "command": "python langgraph_agent.py --mock --pii --fail",
+      "question": "My email is john.doe@example.com, phone +91 98765 43210, card 4111 1111 1111 1111, SSN 123-45-6789, MRN: 00481516. What is 18% of 2450?",
+      "trace_id": "75992dc686e10d0cab69562aa4fb6a01",
+      "spans": [
+        {
+          "name": "agent.run",
+          "span_id": "c1118e5c84e4dce1",
+          "parent_id": "",
+          "start_ms": 0.0,
+          "duration_ms": 907.6,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "agent",
+            "langfuse.trace.name": "langgraph-assistant",
+            "langfuse.session.id": "session-12ac3f55",
+            "langfuse.user.id": "test-user-001",
+            "langfuse.trace.tags": ["prototype", "step-2", "langgraph"],
+            "agent.framework": "langgraph",
+            "http.request.header.authorization": "Bearer abcdefghijklmnop1234567890",
+            "db.password": "not-a-real-password",
+            "langfuse.trace.input": "My email is john.doe@example.com, phone +91 98765 43210, card 4111 1111 1111 1111, SSN 123-45-6789, MRN: 00481516. What is 18% of 2450?",
+            "langfuse.observation.input": "My email is john.doe@example.com, phone +91 98765 43210, card 4111 1111 1111 1111, SSN 123-45-6789, MRN: 00481516. What is 18% of 2450?",
+            "agent.steps": 1,
+            "langfuse.trace.output": "I could not complete that: a tool failed.",
+            "langfuse.observation.output": "I could not complete that: a tool failed."
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "agent",
+              "langfuse.trace.name": "langgraph-assistant",
+              "langfuse.session.id": "session-12ac3f55",
+              "langfuse.user.id": "test-user-001",
+              "langfuse.trace.tags": ["prototype", "step-2", "langgraph"],
+              "agent.framework": "langgraph",
+              "langfuse.trace.input": "My email is [REDACTED_EMAIL], phone [REDACTED_PHONE], card [REDACTED_CARD], SSN [REDACTED_SSN], [REDACTED_MRN]. What is 18% of 2450?",
+              "langfuse.observation.input": "My email is [REDACTED_EMAIL], phone [REDACTED_PHONE], card [REDACTED_CARD], SSN [REDACTED_SSN], [REDACTED_MRN]. What is 18% of 2450?",
+              "agent.steps": 1,
+              "langfuse.trace.output": "I could not complete that: a tool failed.",
+              "langfuse.observation.output": "I could not complete that: a tool failed."
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        },
+        {
+          "name": "llm.planner",
+          "span_id": "ec601ee7141a1ad6",
+          "parent_id": "c1118e5c84e4dce1",
+          "start_ms": 2.9,
+          "duration_ms": 300.7,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "generation",
+            "gen_ai.operation.name": "chat",
+            "gen_ai.system": "mock",
+            "gen_ai.request.model": "mock-llm",
+            "gen_ai.request.temperature": 0.0,
+            "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"GRAPH_PLANNER. You are the planning step of an agent. Decide the next action.\\nTools:\\n- calculator: do arithmetic. input = a math expression like \\\"18% of 2450\\\" or \\\"(12+3)*7\\\".\\n- lookup: look up a company policy or fact. input = a short topic like \\\"refund policy\\\".\\n- clock: get the current UTC date and time. input = empty string.\\nRespond ONLY with JSON. To use a tool: {\\\"action\\\": \\\"tool\\\", \\\"tool\\\": \\\"<tool name>\\\", \\\"input\\\": \\\"<tool input>\\\"}. If you already have everything needed to answer: {\\\"action\\\": \\\"final\\\"}.\\nUse at most one tool per reply. Do not repeat a tool call you already made.\"}, {\"role\": \"user\", \"content\": \"Question: My email is john.doe@example.com, phone +91 98765 43210, card 4111 1111 1111 1111, SSN 123-45-6789, MRN: 00481516. What is 18% of 2450?\\nTool results so far:\\n(none)\"}]",
+            "langfuse.observation.output": "{\"action\": \"tool\", \"tool\": \"calculator\", \"input\": \"18% of 2450\"}",
+            "gen_ai.usage.input_tokens": 129,
+            "gen_ai.usage.output_tokens": 8
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "generation",
+              "gen_ai.operation.name": "chat",
+              "gen_ai.system": "mock",
+              "gen_ai.request.model": "mock-llm",
+              "gen_ai.request.temperature": 0.0,
+              "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"GRAPH_PLANNER. You are the planning step of an agent. Decide the next action.\\nTools:\\n- calculator: do arithmetic. input = a math expression like \\\"18% of 2450\\\" or \\\"(12+3)*7\\\".\\n- lookup: look up a company policy or fact. input = a short topic like \\\"refund policy\\\".\\n- clock: get the current UTC date and time. input = empty string.\\nRespond ONLY with JSON. To use a tool: {\\\"action\\\": \\\"tool\\\", \\\"tool\\\": \\\"<tool name>\\\", \\\"input\\\": \\\"<tool input>\\\"}. If you already have everything needed to answer: {\\\"action\\\": \\\"final\\\"}.\\nUse at most one tool per reply. Do not repeat a tool call you already made.\"}, {\"role\": \"user\", \"content\": \"Question: My email is [REDACTED_EMAIL], phone [REDACTED_PHONE], card [REDACTED_CARD], SSN [REDACTED_SSN], [REDACTED_MRN]. What is 18% of 2450?\\nTool results so far:\\n(none)\"}]",
+              "langfuse.observation.output": "{\"action\": \"tool\", \"tool\": \"calculator\", \"input\": \"18% of 2450\"}",
+              "gen_ai.usage.input_tokens": 129,
+              "gen_ai.usage.output_tokens": 8
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        },
+        {
+          "name": "tool.calculator",
+          "span_id": "0964edf47283d8ec",
+          "parent_id": "c1118e5c84e4dce1",
+          "start_ms": 304.6,
+          "duration_ms": 0.6,
+          "status": "ERROR",
+          "status_message": "lookup failed for customer john.doe@example.com, card 4111 1111 1111 1111",
+          "attrs": {
+            "langfuse.observation.type": "tool",
+            "gen_ai.tool.name": "calculator",
+            "langfuse.observation.input": "18% of 2450",
+            "langfuse.observation.level": "ERROR",
+            "langfuse.observation.status_message": "lookup failed for customer john.doe@example.com, card 4111 1111 1111 1111"
+          },
+          "events": [
+            {
+              "name": "exception",
+              "attrs": {
+                "exception.type": "ValueError",
+                "exception.message": "lookup failed for customer john.doe@example.com, card 4111 1111 1111 1111",
+                "exception.stacktrace": "Traceback (most recent call last):\n  File \"<repo>/agent/langgraph_agent.py\", line 215, in run_tool\n    raise ValueError(\"lookup failed for customer john.doe@example.com, \"\nValueError: lookup failed for customer john.doe@example.com, card 4111 1111 1111 1111\n",
+                "exception.escaped": "False"
+              }
+            }
+          ],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "tool",
+              "gen_ai.tool.name": "calculator",
+              "langfuse.observation.input": "18% of 2450",
+              "langfuse.observation.level": "ERROR",
+              "langfuse.observation.status_message": "lookup failed for customer [REDACTED_EMAIL], card [REDACTED_CARD]"
+            },
+            "events": [
+              {
+                "exception.type": "ValueError",
+                "exception.message": "lookup failed for customer [REDACTED_EMAIL], card [REDACTED_CARD]",
+                "exception.stacktrace": "Traceback (most recent call last):\n  File \"<repo>/agent/langgraph_agent.py\", line 215, in run_tool\n    raise ValueError(\"lookup failed for customer [REDACTED_EMAIL], \"\nValueError: lookup failed for customer [REDACTED_EMAIL], card [REDACTED_CARD]\n",
+                "exception.escaped": "False"
+              }
+            ],
+            "status_message": "lookup failed for customer [REDACTED_EMAIL], card [REDACTED_CARD]",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        },
+        {
+          "name": "llm.planner",
+          "span_id": "7d974b63e10efa97",
+          "parent_id": "c1118e5c84e4dce1",
+          "start_ms": 305.6,
+          "duration_ms": 300.4,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "generation",
+            "gen_ai.operation.name": "chat",
+            "gen_ai.system": "mock",
+            "gen_ai.request.model": "mock-llm",
+            "gen_ai.request.temperature": 0.0,
+            "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"GRAPH_PLANNER. You are the planning step of an agent. Decide the next action.\\nTools:\\n- calculator: do arithmetic. input = a math expression like \\\"18% of 2450\\\" or \\\"(12+3)*7\\\".\\n- lookup: look up a company policy or fact. input = a short topic like \\\"refund policy\\\".\\n- clock: get the current UTC date and time. input = empty string.\\nRespond ONLY with JSON. To use a tool: {\\\"action\\\": \\\"tool\\\", \\\"tool\\\": \\\"<tool name>\\\", \\\"input\\\": \\\"<tool input>\\\"}. If you already have everything needed to answer: {\\\"action\\\": \\\"final\\\"}.\\nUse at most one tool per reply. Do not repeat a tool call you already made.\"}, {\"role\": \"user\", \"content\": \"Question: My email is john.doe@example.com, phone +91 98765 43210, card 4111 1111 1111 1111, SSN 123-45-6789, MRN: 00481516. What is 18% of 2450?\\nTool results so far:\\n- calculator(\\\"18% of 2450\\\") -> ERROR: ValueError\"}]",
+            "langfuse.observation.output": "{\"action\": \"final\"}",
+            "gen_ai.usage.input_tokens": 135,
+            "gen_ai.usage.output_tokens": 2
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "generation",
+              "gen_ai.operation.name": "chat",
+              "gen_ai.system": "mock",
+              "gen_ai.request.model": "mock-llm",
+              "gen_ai.request.temperature": 0.0,
+              "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"GRAPH_PLANNER. You are the planning step of an agent. Decide the next action.\\nTools:\\n- calculator: do arithmetic. input = a math expression like \\\"18% of 2450\\\" or \\\"(12+3)*7\\\".\\n- lookup: look up a company policy or fact. input = a short topic like \\\"refund policy\\\".\\n- clock: get the current UTC date and time. input = empty string.\\nRespond ONLY with JSON. To use a tool: {\\\"action\\\": \\\"tool\\\", \\\"tool\\\": \\\"<tool name>\\\", \\\"input\\\": \\\"<tool input>\\\"}. If you already have everything needed to answer: {\\\"action\\\": \\\"final\\\"}.\\nUse at most one tool per reply. Do not repeat a tool call you already made.\"}, {\"role\": \"user\", \"content\": \"Question: My email is [REDACTED_EMAIL], phone [REDACTED_PHONE], card [REDACTED_CARD], SSN [REDACTED_SSN], [REDACTED_MRN]. What is 18% of 2450?\\nTool results so far:\\n- calculator(\\\"18% of 2450\\\") -> ERROR: ValueError\"}]",
+              "langfuse.observation.output": "{\"action\": \"final\"}",
+              "gen_ai.usage.input_tokens": 135,
+              "gen_ai.usage.output_tokens": 2
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        },
+        {
+          "name": "llm.answer",
+          "span_id": "8e6a1aeffed7931b",
+          "parent_id": "c1118e5c84e4dce1",
+          "start_ms": 606.9,
+          "duration_ms": 300.2,
+          "status": "UNSET",
+          "status_message": "",
+          "attrs": {
+            "langfuse.observation.type": "generation",
+            "gen_ai.operation.name": "chat",
+            "gen_ai.system": "mock",
+            "gen_ai.request.model": "mock-llm",
+            "gen_ai.request.temperature": 0.0,
+            "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"Answer the user in one short sentence using the tool results. If a tool failed, say what could not be done.\"}, {\"role\": \"user\", \"content\": \"Question: My email is john.doe@example.com, phone +91 98765 43210, card 4111 1111 1111 1111, SSN 123-45-6789, MRN: 00481516. What is 18% of 2450?\\nTool results:\\n- calculator(\\\"18% of 2450\\\") -> ERROR: ValueError\"}]",
+            "langfuse.observation.output": "I could not complete that: a tool failed.",
+            "gen_ai.usage.input_tokens": 53,
+            "gen_ai.usage.output_tokens": 8
+          },
+          "events": [],
+          "resource": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+            "service.name": "sample-finance-agent",
+            "service.version": "0.1.0",
+            "agent.platform": "local-python",
+            "team": "prototype"
+          },
+          "after": {
+            "attrs": {
+              "langfuse.observation.type": "generation",
+              "gen_ai.operation.name": "chat",
+              "gen_ai.system": "mock",
+              "gen_ai.request.model": "mock-llm",
+              "gen_ai.request.temperature": 0.0,
+              "langfuse.observation.input": "[{\"role\": \"system\", \"content\": \"Answer the user in one short sentence using the tool results. If a tool failed, say what could not be done.\"}, {\"role\": \"user\", \"content\": \"Question: My email is [REDACTED_EMAIL], phone [REDACTED_PHONE], card [REDACTED_CARD], SSN [REDACTED_SSN], [REDACTED_MRN]. What is 18% of 2450?\\nTool results:\\n- calculator(\\\"18% of 2450\\\") -> ERROR: ValueError\"}]",
+              "langfuse.observation.output": "I could not complete that: a tool failed.",
+              "gen_ai.usage.input_tokens": 53,
+              "gen_ai.usage.output_tokens": 8
+            },
+            "events": [],
+            "status_message": "",
+            "resource": {
+              "telemetry.sdk.language": "python",
+              "telemetry.sdk.name": "opentelemetry",
+              "telemetry.sdk.version": "1.45.2",
+              "service.instance.id": "9fe56027-b7b1-49c5-b7b8-d6aee1646db8",
+              "service.name": "sample-finance-agent",
+              "service.version": "0.1.0",
+              "agent.platform": "local-python",
+              "team": "prototype",
+              "deployment.environment": "test",
+              "telemetry.gateway": "ai-obs-collector"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

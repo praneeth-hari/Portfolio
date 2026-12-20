@@ -39,8 +39,19 @@ export const LAB_EXPERIMENTS = [
     badge: 'Recorded Benchmark'
   },
   {
-    id: 'rag-playground',
+    id: 'agent-tracer',
     number: '04',
+    title: 'Agent Tracer',
+    subtitle: 'AI-Observability-Platform: OpenTelemetry traces of a LangGraph agent, redacted at the gateway',
+    summary:
+      'Follow one agent run span by span and compare what the agent sent with what the tracing backend stored: secret attributes dropped, emails, cards and phone numbers masked, and the rule that did each.',
+    repoUrl: 'https://github.com/praneeth-hari/AI-Observability-Platform',
+    tags: ['OpenTelemetry', 'LangGraph', 'Collector redaction', 'Langfuse'],
+    badge: 'Recorded Trace Capture'
+  },
+  {
+    id: 'rag-playground',
+    number: '05',
     title: 'RAG Playground',
     subtitle: 'Dense Vector Search vs. Hybrid BM25 + RRF + Cross-Encoder Reranking',
     summary:
