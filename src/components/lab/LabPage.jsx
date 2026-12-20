@@ -5,11 +5,13 @@ import RagPlayground from './RagPlayground.jsx';
 import BillGuardDemo from './BillGuardDemo.jsx';
 import StatementIqDemo from './StatementIqDemo.jsx';
 import TriageDemo from './TriageDemo.jsx';
+import AgentTracerDemo from './AgentTracerDemo.jsx';
 
 const EXPERIMENT_VIEWS = {
   billguard: BillGuardDemo,
   'statement-iq': StatementIqDemo,
   'helpdesk-triage': TriageDemo,
+  'agent-tracer': AgentTracerDemo,
   'rag-playground': RagPlayground
 };
 
