@@ -2,6 +2,9 @@ import { m, useReducedMotion } from 'framer-motion';
 import { LAB_EXPERIMENTS } from '../../data/lab.js';
 import { goHome, openLab } from '../../route.js';
 import RagPlayground from './RagPlayground.jsx';
+import BillGuardDemo from './BillGuardDemo.jsx';
+
+const SOURCE_REPOS = new Set(LAB_EXPERIMENTS.map((e) => e.repoUrl)).size;
 
 export default function LabPage({ experiment = 'index' }) {
   const reduce = useReducedMotion();
@@ -38,20 +41,36 @@ export default function LabPage({ experiment = 'index' }) {
           >
             <header className="lab-head">
               <div className="eyebrow">The Systems Lab</div>
-              <h1 className="lab-title disp">Interactive Architecture Experiments</h1>
+              <h1 className="lab-title disp">
+                Don&rsquo;t read about my AI systems. <span className="lab-title-accent">Inspect them.</span>
+              </h1>
               <p className="lab-lead">
-                Hands-on technical explorations backed by genuine recorded outputs from real local systems,
-                measured latencies, and zero fabricated metrics. Built so engineers and recruiters can inspect
-                how retrieval pipelines behave under real inputs.
+                Hands-on experiments built from my open-source projects. Every result is a genuine recorded
+                output from the real system, with measured latencies and zero fabricated metrics, so engineers
+                and recruiters can see how each pipeline behaves on real inputs.
               </p>
+              <ul className="lab-counts" aria-label="Lab at a glance">
+                <li>
+                  <b className="disp">{LAB_EXPERIMENTS.length}</b>
+                  <span className="mono">Experiments</span>
+                </li>
+                <li>
+                  <b className="disp">{SOURCE_REPOS}</b>
+                  <span className="mono">Source repos</span>
+                </li>
+                <li>
+                  <b className="disp">0</b>
+                  <span className="mono">Fabricated metrics</span>
+                </li>
+              </ul>
             </header>
 
             <div className="lab-grid" aria-label="Available experiments">
               {LAB_EXPERIMENTS.map((exp) => (
-                <article className="lab-exp-card" key={exp.id}>
+                <article className={'lab-exp-card' + (exp.featured ? ' is-featured' : '')} key={exp.id}>
                   <div className="lab-exp-meta mono">
                     <span>{exp.number} / Experiment</span>
-                    <span>Recorded Benchmark</span>
+                    <span>{exp.badge}</span>
                   </div>
                   <h2 className="lab-exp-title disp">{exp.title}</h2>
                   <p className="lab-exp-sub">{exp.subtitle}</p>
@@ -79,6 +98,8 @@ export default function LabPage({ experiment = 'index' }) {
               ))}
             </div>
           </m.section>
+        ) : active.id === 'billguard' ? (
+          <BillGuardDemo experiment={active} />
         ) : (
           <RagPlayground experiment={active} />
         )}

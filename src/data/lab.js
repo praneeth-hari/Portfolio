@@ -1,19 +1,58 @@
 /*
  * Registry and curated sample queries for THE SYSTEMS LAB.
- * All retrieval results, scores, and latencies are fetched live from the backend.
+ * Every result, score and latency shown in an experiment is a recorded output of the real system
+ * (see each experiment's snapshot JSON in src/data/); nothing is generated in the browser.
  */
 export const LAB_EXPERIMENTS = [
   {
-    id: 'rag-playground',
+    id: 'billguard',
     number: '01',
+    title: 'BillGuard',
+    subtitle: 'Hospital & pharmacy bill auditor: OCR, medicine matching and deterministic price rules',
+    summary:
+      'Pick a synthetic bill with a planted error and inspect what the real pipeline found: every line it read, every flag it raised, and the evidence and formula behind each one.',
+    repoUrl: 'https://github.com/praneeth-hari/BillGuard',
+    tags: ['RapidOCR', 'Fuzzy matching', 'NPPA ceiling prices', 'Rules engine'],
+    badge: 'Recorded Pipeline Run',
+    featured: true
+  },
+  {
+    id: 'rag-playground',
+    number: '02',
     title: 'RAG Playground',
     subtitle: 'Dense Vector Search vs. Hybrid BM25 + RRF + Cross-Encoder Reranking',
     summary:
       'Inspect recorded snapshots comparing dense semantic retrieval and two-stage hybrid reranking on FastAPI documentation chunks, examine separated scoring systems, and review the MIN_SCORE refusal gate.',
     repoUrl: 'https://github.com/praneeth-hari/Evaluated-Docs-Assistant',
-    tags: ['PostgreSQL + pgvector', 'BM25 + RRF', 'BAAI/bge-small-en-v1.5', 'BAAI/bge-reranker-base']
+    tags: ['PostgreSQL + pgvector', 'BM25 + RRF', 'BAAI/bge-small-en-v1.5', 'BAAI/bge-reranker-base'],
+    badge: 'Recorded Benchmark'
   }
 ];
+
+/* BillGuard experiment: how each sample bill and each check is named on screen. */
+export const BILLGUARD_SCENARIOS = {
+  clean: { label: 'Clean bill', note: 'No planted error: should raise no overcharge' },
+  above_mrp: { label: 'Above MRP', note: 'One medicine charged above its MRP' },
+  arithmetic_line: { label: 'Arithmetic error', note: 'One line amount does not equal qty × price' },
+  duplicate: { label: 'Duplicate line', note: 'The same medicine and batch billed twice' },
+  ceiling_price: { label: 'Ceiling price', note: 'One NPPA-scheduled medicine priced above its ceiling' }
+};
+
+export const BILLGUARD_CHECKS = {
+  arithmetic: 'Arithmetic',
+  above_mrp: 'Above MRP',
+  ceiling_price: 'NPPA ceiling price',
+  duplicate: 'Duplicate',
+  generic_saving: 'Generic saving',
+  expiry: 'Expiry'
+};
+
+export const BILLGUARD_SEVERITY = {
+  overcharge: 'Overcharge',
+  review: 'Review',
+  couldnt_verify: "Couldn't verify",
+  info: 'Info'
+};
 
 export const STRATEGIES = [
   {
