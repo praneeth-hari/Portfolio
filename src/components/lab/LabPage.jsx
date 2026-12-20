@@ -3,6 +3,13 @@ import { LAB_EXPERIMENTS } from '../../data/lab.js';
 import { goHome, openLab } from '../../route.js';
 import RagPlayground from './RagPlayground.jsx';
 import BillGuardDemo from './BillGuardDemo.jsx';
+import StatementIqDemo from './StatementIqDemo.jsx';
+
+const EXPERIMENT_VIEWS = {
+  billguard: BillGuardDemo,
+  'statement-iq': StatementIqDemo,
+  'rag-playground': RagPlayground
+};
 
 const SOURCE_REPOS = new Set(LAB_EXPERIMENTS.map((e) => e.repoUrl)).size;
 
@@ -10,6 +17,7 @@ export default function LabPage({ experiment = 'index' }) {
   const reduce = useReducedMotion();
   const active = LAB_EXPERIMENTS.find((e) => e.id === experiment);
   const isIndex = !active;
+  const ExperimentView = active ? EXPERIMENT_VIEWS[active.id] || RagPlayground : null;
 
   return (
     <main id="main-content" tabIndex={-1} className="pj lab">
@@ -98,10 +106,8 @@ export default function LabPage({ experiment = 'index' }) {
               ))}
             </div>
           </m.section>
-        ) : active.id === 'billguard' ? (
-          <BillGuardDemo experiment={active} />
         ) : (
-          <RagPlayground experiment={active} />
+          <ExperimentView experiment={active} />
         )}
       </div>
     </main>

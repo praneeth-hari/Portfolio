@@ -253,7 +253,12 @@ export default function BillGuardDemo({ experiment }) {
           script is in this site&rsquo;s repo at{' '}
           <code className="mono">scripts/lab/capture_billguard.py</code>.
         </p>
-        <pre className="lab-local-cmd mono" tabIndex={0} aria-label="Commands to run BillGuard locally">
+        <pre
+          className="lab-local-cmd mono"
+          tabIndex={0}
+          role="region"
+          aria-label="Commands to run BillGuard locally"
+        >
           {`git clone https://github.com/praneeth-hari/BillGuard.git
 cd BillGuard && python3.11 -m venv .venv && . .venv/bin/activate
 pip install -e backend
