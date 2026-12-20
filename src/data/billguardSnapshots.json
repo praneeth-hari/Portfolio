@@ -1,0 +1,511 @@
+{
+  "recorded_at": "2026-12-20",
+  "source_commit": "f038cfb44779883c418f9d18045678ea426d6f2e",
+  "environment": "CPU only, Python 3.11.18, Linux",
+  "reference_data": "backend/tests/fixtures/reference_subset (NPPA ceiling prices + Indian Medicine Dataset subset)",
+  "pipeline": "OCR (RapidOCR, one reader) -> line extraction -> drug matching -> rules engine",
+  "bills": [
+    {
+      "id": "001",
+      "scenario": "clean",
+      "planted_errors": [],
+      "shop_name": "SAMPLE - Sunrise Demo Pharmacy",
+      "bill_no": "BG-42-001",
+      "bill_date": "2026-11-02",
+      "bill_total": "750.91",
+      "image": "lab/billguard/bill_001.png",
+      "pipeline_ms": 2703,
+      "unparsed_lines": 0,
+      "items": [
+        {
+          "line_no": 1,
+          "name": "Azulix1MF TabletPR",
+          "qty": "3",
+          "unit_price": "139.50",
+          "amount": "418.50",
+          "mrp": "155.00",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.971,
+          "match_score": 1.0
+        },
+        {
+          "line_no": 2,
+          "name": "Alkasol Oral Solution",
+          "qty": "2",
+          "unit_price": "109.85",
+          "amount": "219.70",
+          "mrp": "122.05",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.975,
+          "match_score": 1.0
+        },
+        {
+          "line_no": 3,
+          "name": "Atarax25mgTablet",
+          "qty": "1",
+          "unit_price": "76.95",
+          "amount": "76.95",
+          "mrp": "85.50",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.998,
+          "match_score": 1.0
+        }
+      ],
+      "flags": [
+        {
+          "check": "generic_saving",
+          "severity": "info",
+          "line_no": 3,
+          "amount": null,
+          "message": "Line 3: Jan Aushadhi has hydroxyzine 25 mg (1662) at 11.25/unit; possible saving 65.70.",
+          "evidence": {
+            "bill_line_text": "3 Atarax25mgTablet B42013 12/2027 1 76.95 76.95",
+            "values_compared": {
+              "billed_unit_price": "76.95",
+              "generic_unit_price": "11.25",
+              "qty": "1",
+              "possible_saving": "65.70"
+            },
+            "formula": "(unit_price - generic_unit_price) * qty",
+            "source_version": "pmbjp-2026-12-01"
+          }
+        }
+      ],
+      "total_possible_overcharge": "0.00"
+    },
+    {
+      "id": "004",
+      "scenario": "above_mrp",
+      "planted_errors": [
+        {
+          "check": "above_mrp",
+          "line_no": 1,
+          "expected_overcharge": "30.00"
+        }
+      ],
+      "shop_name": "SAMPLE - Banyan Health Store (Demo)",
+      "bill_no": "BG-42-004",
+      "bill_date": "2026-11-05",
+      "bill_total": "414.56",
+      "image": "lab/billguard/bill_004.png",
+      "pipeline_ms": 1795,
+      "unparsed_lines": 0,
+      "items": [
+        {
+          "line_no": 1,
+          "name": "Avomine Tablet",
+          "qty": "2",
+          "unit_price": "70.98",
+          "amount": "141.96",
+          "mrp": "55.98",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.998,
+          "match_score": 1.0
+        },
+        {
+          "line_no": 2,
+          "name": "Avil 25 Tablet",
+          "qty": "1",
+          "unit_price": "9.86",
+          "amount": "9.86",
+          "mrp": "10.96",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.925,
+          "match_score": 1.0
+        },
+        {
+          "line_no": 3,
+          "name": "Aeromont-BTablet",
+          "qty": "3",
+          "unit_price": "81.00",
+          "amount": "243.00",
+          "mrp": "90.00",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.997,
+          "match_score": 1.0
+        }
+      ],
+      "flags": [
+        {
+          "check": "above_mrp",
+          "severity": "review",
+          "line_no": 1,
+          "amount": null,
+          "message": "Line 1: unit price 70.98 is higher than the database MRP 55.98. The bill prints no MRP and the database price may be out of date; check the MRP on the pack.",
+          "evidence": {
+            "bill_line_text": "1 Avomine Tablet B42041 12/2027 2 70.98 141.96",
+            "values_compared": {
+              "unit_price": "70.98",
+              "mrp": "55.98",
+              "qty": "2"
+            },
+            "formula": "unit_price > dataset_mrp (bill prints no MRP)",
+            "mrp_source": "dataset",
+            "source": "Indian Medicine Dataset",
+            "source_version": "imd-2026-12"
+          }
+        },
+        {
+          "check": "generic_saving",
+          "severity": "info",
+          "line_no": 1,
+          "amount": null,
+          "message": "Line 1: Jan Aushadhi has promethazine 25 mg (485) at 6.56/unit; possible saving 128.84.",
+          "evidence": {
+            "bill_line_text": "1 Avomine Tablet B42041 12/2027 2 70.98 141.96",
+            "values_compared": {
+              "billed_unit_price": "70.98",
+              "generic_unit_price": "6.56",
+              "qty": "2",
+              "possible_saving": "128.84"
+            },
+            "formula": "(unit_price - generic_unit_price) * qty",
+            "source_version": "pmbjp-2026-12-01"
+          }
+        }
+      ],
+      "total_possible_overcharge": "0.00"
+    },
+    {
+      "id": "007",
+      "scenario": "arithmetic_line",
+      "planted_errors": [
+        {
+          "check": "arithmetic",
+          "line_no": 1,
+          "expected_overcharge": "20.00"
+        }
+      ],
+      "shop_name": "SAMPLE - Narmada Medicals (Demo)",
+      "bill_no": "BG-42-007",
+      "bill_date": "2026-11-08",
+      "bill_total": "1217.98",
+      "image": "lab/billguard/bill_007.png",
+      "pipeline_ms": 2015,
+      "unparsed_lines": 0,
+      "items": [
+        {
+          "line_no": 1,
+          "name": "AlerfixTotal TabletSR",
+          "qty": "2",
+          "unit_price": "235.82",
+          "amount": "491.64",
+          "mrp": "262.02",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.75,
+          "match_score": 1.0
+        },
+        {
+          "line_no": 2,
+          "name": "Aztolet 10 Tablet",
+          "qty": "2",
+          "unit_price": "153.00",
+          "amount": "306.00",
+          "mrp": "170.00",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.952,
+          "match_score": 1.0
+        },
+        {
+          "line_no": 3,
+          "name": "Anovate Cream",
+          "qty": "3",
+          "unit_price": "120.78",
+          "amount": "362.34",
+          "mrp": "134.20",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.964,
+          "match_score": 1.0
+        }
+      ],
+      "flags": [
+        {
+          "check": "arithmetic",
+          "severity": "overcharge",
+          "line_no": 1,
+          "amount": "20.00",
+          "message": "Line 1: billed amount 491.64 exceeds qty * unit_price (471.64) by 20.00.",
+          "evidence": {
+            "bill_line_text": "1 AlerfixTotal TabletSR B42071 12/2027 2 235.82 491.64",
+            "values_compared": {
+              "qty": "2",
+              "unit_price": "235.82",
+              "expected_amount": "471.64",
+              "billed_amount": "491.64",
+              "difference": "20.00",
+              "tolerance": "1"
+            },
+            "formula": "amount - (qty * unit_price) > 1"
+          }
+        },
+        {
+          "check": "above_mrp",
+          "severity": "couldnt_verify",
+          "line_no": 1,
+          "amount": null,
+          "message": "Line 1: OCR confidence 0.75 is below 0.80; could not verify.",
+          "evidence": {
+            "bill_line_text": "1 AlerfixTotal TabletSR B42071 12/2027 2 235.82 491.64",
+            "values_compared": {
+              "ocr_confidence": 0.75,
+              "threshold": 0.8
+            },
+            "formula": "ocr_confidence < OCR_CONFIDENCE_THRESHOLD"
+          }
+        }
+      ],
+      "total_possible_overcharge": "20.00"
+    },
+    {
+      "id": "013",
+      "scenario": "duplicate",
+      "planted_errors": [
+        {
+          "check": "duplicate",
+          "line_no": 4,
+          "expected_overcharge": "0.00"
+        }
+      ],
+      "shop_name": "SAMPLE - Sunrise Demo Pharmacy",
+      "bill_no": "BG-42-013",
+      "bill_date": "2026-11-14",
+      "bill_total": "1937.50",
+      "image": "lab/billguard/bill_013.png",
+      "pipeline_ms": 3031,
+      "unparsed_lines": 0,
+      "items": [
+        {
+          "line_no": 1,
+          "name": "Adaferin Gel",
+          "qty": "3",
+          "unit_price": "255.60",
+          "amount": "766.80",
+          "mrp": "284.00",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.997,
+          "match_score": 1.0
+        },
+        {
+          "line_no": 2,
+          "name": "Aztor Asp 75 Capsule",
+          "qty": "2",
+          "unit_price": "34.65",
+          "amount": "69.30",
+          "mrp": "38.50",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.974,
+          "match_score": 1.0
+        },
+        {
+          "line_no": 3,
+          "name": "Ambrodil-Plus RF Syrup",
+          "qty": "3",
+          "unit_price": "80.78",
+          "amount": "242.34",
+          "mrp": "89.75",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.997,
+          "match_score": 1.0
+        },
+        {
+          "line_no": 4,
+          "name": "Adaferin Gel",
+          "qty": "3",
+          "unit_price": "255.60",
+          "amount": "766.80",
+          "mrp": "284.00",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.988,
+          "match_score": 1.0
+        }
+      ],
+      "flags": [
+        {
+          "check": "duplicate",
+          "severity": "review",
+          "line_no": 4,
+          "amount": null,
+          "message": "Line 4: possible duplicate of line 1 (Adaferin Gel, batch B42131, date 2026-11-14).",
+          "evidence": {
+            "bill_line_text": "4 Adaferin Gel B42131 12/2027 3 255.60 766.80",
+            "values_compared": {
+              "item_key": "drug:41",
+              "item_date": "2026-11-14",
+              "batch": "b42131",
+              "first_batch": "b42131",
+              "first_line_no": 1,
+              "duplicate_line_no": 4
+            },
+            "formula": "same(drug_or_name, item_date) and (batch1 == batch2 or lev<=1)"
+          }
+        },
+        {
+          "check": "generic_saving",
+          "severity": "info",
+          "line_no": 1,
+          "amount": null,
+          "message": "Line 1: Jan Aushadhi has adapalene w/w 0.1% (110) at 27.19/unit; possible saving 685.23.",
+          "evidence": {
+            "bill_line_text": "1 Adaferin Gel B4213112/2027 3 255.60 766.80",
+            "values_compared": {
+              "billed_unit_price": "255.60",
+              "generic_unit_price": "27.19",
+              "qty": "3",
+              "possible_saving": "685.23"
+            },
+            "formula": "(unit_price - generic_unit_price) * qty",
+            "source_version": "pmbjp-2026-12-01"
+          }
+        },
+        {
+          "check": "generic_saving",
+          "severity": "info",
+          "line_no": 2,
+          "amount": null,
+          "message": "Line 2: Jan Aushadhi has aspirin 75 mg + atorvastatin 10 mg (796) at 16.50/unit; possible saving 36.30.",
+          "evidence": {
+            "bill_line_text": "2 Aztor Asp 75 Capsule B4213212/2027 2 34.65 69.30",
+            "values_compared": {
+              "billed_unit_price": "34.65",
+              "generic_unit_price": "16.50",
+              "qty": "2",
+              "possible_saving": "36.30"
+            },
+            "formula": "(unit_price - generic_unit_price) * qty",
+            "source_version": "pmbjp-2026-12-01"
+          }
+        },
+        {
+          "check": "generic_saving",
+          "severity": "info",
+          "line_no": 4,
+          "amount": null,
+          "message": "Line 4: Jan Aushadhi has adapalene w/w 0.1% (110) at 27.19/unit; possible saving 685.23.",
+          "evidence": {
+            "bill_line_text": "4 Adaferin Gel B42131 12/2027 3 255.60 766.80",
+            "values_compared": {
+              "billed_unit_price": "255.60",
+              "generic_unit_price": "27.19",
+              "qty": "3",
+              "possible_saving": "685.23"
+            },
+            "formula": "(unit_price - generic_unit_price) * qty",
+            "source_version": "pmbjp-2026-12-01"
+          }
+        }
+      ],
+      "total_possible_overcharge": "0.00"
+    },
+    {
+      "id": "016",
+      "scenario": "ceiling_price",
+      "planted_errors": [
+        {
+          "check": "ceiling_price",
+          "line_no": 1,
+          "expected_overcharge": "3.00"
+        }
+      ],
+      "shop_name": "SAMPLE - Banyan Health Store (Demo)",
+      "bill_no": "BG-42-016",
+      "bill_date": "2026-11-17",
+      "bill_total": "271.92",
+      "image": "lab/billguard/bill_016.png",
+      "pipeline_ms": 2197,
+      "unparsed_lines": 0,
+      "items": [
+        {
+          "line_no": 1,
+          "name": "Azee250Tablet",
+          "qty": "1",
+          "unit_price": "69.28",
+          "amount": "69.28",
+          "mrp": "78.75",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.998,
+          "match_score": 1.0
+        },
+        {
+          "line_no": 2,
+          "name": "Alrgee 120mg Tablet",
+          "qty": "3",
+          "unit_price": "29.93",
+          "amount": "89.79",
+          "mrp": "33.25",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.963,
+          "match_score": 1.0
+        },
+        {
+          "line_no": 3,
+          "name": "Angicam-Beta Tablet",
+          "qty": "3",
+          "unit_price": "33.30",
+          "amount": "99.90",
+          "mrp": "37.00",
+          "mrp_source": "dataset",
+          "ocr_confidence": 0.977,
+          "match_score": 1.0
+        }
+      ],
+      "flags": [
+        {
+          "check": "ceiling_price",
+          "severity": "review",
+          "line_no": 1,
+          "amount": null,
+          "message": "Reference price list may be outdated (effective 2020-09-30); please verify.",
+          "evidence": {
+            "bill_line_text": "1 Azee250Tablet C42161 12/2027 1 69.28 69.28",
+            "values_compared": {
+              "effective_date": "2020-09-30",
+              "as_of": "2026-11-17",
+              "age_days": 2239,
+              "max_age_days": 400
+            },
+            "formula": "(as_of - effective_date).days > MAX_REFERENCE_AGE_DAYS",
+            "order_no": "DPCO 2013 (Updated 30.09.2020)",
+            "source_version": "nppa-dpco-2020-09"
+          }
+        },
+        {
+          "check": "generic_saving",
+          "severity": "info",
+          "line_no": 1,
+          "amount": null,
+          "message": "Line 1: Jan Aushadhi has azithromycin 250 mg (18) at 42.19/unit; possible saving 27.09.",
+          "evidence": {
+            "bill_line_text": "1 Azee250Tablet C42161 12/2027 1 69.28 69.28",
+            "values_compared": {
+              "billed_unit_price": "69.28",
+              "generic_unit_price": "42.19",
+              "qty": "1",
+              "possible_saving": "27.09"
+            },
+            "formula": "(unit_price - generic_unit_price) * qty",
+            "source_version": "pmbjp-2026-12-01"
+          }
+        },
+        {
+          "check": "generic_saving",
+          "severity": "info",
+          "line_no": 3,
+          "amount": null,
+          "message": "Line 3: Jan Aushadhi has amlodipine 5 mg + atenolol 50 mg (263) at 10.83/unit; possible saving 67.41.",
+          "evidence": {
+            "bill_line_text": "3 Angicam-Beta Tablet B42163 12/2027 3 33.30 99.90",
+            "values_compared": {
+              "billed_unit_price": "33.30",
+              "generic_unit_price": "10.83",
+              "qty": "3",
+              "possible_saving": "67.41"
+            },
+            "formula": "(unit_price - generic_unit_price) * qty",
+            "source_version": "pmbjp-2026-12-01"
+          }
+        }
+      ],
+      "total_possible_overcharge": "0.00"
+    }
+  ]
+}
