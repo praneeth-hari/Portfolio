@@ -4,10 +4,12 @@ import { goHome, openLab } from '../../route.js';
 import RagPlayground from './RagPlayground.jsx';
 import BillGuardDemo from './BillGuardDemo.jsx';
 import StatementIqDemo from './StatementIqDemo.jsx';
+import TriageDemo from './TriageDemo.jsx';
 
 const EXPERIMENT_VIEWS = {
   billguard: BillGuardDemo,
   'statement-iq': StatementIqDemo,
+  'helpdesk-triage': TriageDemo,
   'rag-playground': RagPlayground
 };
 
